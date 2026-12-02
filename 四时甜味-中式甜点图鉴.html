@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="中式甜点图鉴「四时甜味」：春夏秋冬各三味，像素画 + 口味、吃法、由来与家庭做法，附一百余种中式甜点名录。">
+<title>四时甜味 · 中式甜点图鉴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f5eedf; --paper-2:#fbf6ea;
+  --ink:#3a2f29; --ink-2:#66594f; --ink-3:#99897b;
+  --red:#b4432b; --gold:#c6a050; --cel:#9bb7a7;
+  --line:rgba(58,47,41,.13);
+  --spring:#d98a9e; --summer:#7fae7a; --autumn:#c6a050; --winter:#8aa0b2;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --kai:"Ma Shan Zheng","STKaiti","Kaiti SC","KaiTi","楷体",var(--serif);
+}
+*{box-sizing:border-box}
+html{background:var(--paper);scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.9;min-height:100vh;position:relative;
+  background:radial-gradient(1100px 520px at 50% -8%, rgba(255,252,244,.95), rgba(255,252,244,0) 65%), var(--paper);
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.07 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+}
+.page{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:56px 28px 72px}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+
+/* ---------- 头部 ---------- */
+.hero{position:relative;text-align:center}
+.eyebrow{font-size:12px;letter-spacing:.42em;color:var(--ink-3);margin-left:.42em}
+h1.title{margin:.15em 0 0;font-size:clamp(46px,8vw,74px);font-weight:600;line-height:1.1;letter-spacing:.22em;margin-left:.22em}
+.subtitle{margin:10px 0 0;color:var(--ink-2);letter-spacing:.32em;margin-left:.32em;font-size:15px}
+.ornament{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px 0 0;color:var(--gold)}
+.ornament span{display:block;height:1px;width:72px;background:linear-gradient(90deg,transparent,var(--gold))}
+.ornament span:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+.ornament i{font-style:normal;font-size:13px;line-height:1}
+.side-note{position:absolute;right:-6px;top:6px;writing-mode:vertical-rl;font-size:13px;letter-spacing:.42em;color:var(--ink-3)}
+.side-note::before{content:"";display:block;width:1px;height:28px;background:var(--gold);margin:0 auto 12px}
+.seal{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--red);color:#fff;
+  font-size:18px;line-height:1.05;font-weight:600;flex:none;
+  box-shadow:inset 0 0 0 2px var(--paper-2),inset 0 0 0 3px var(--red),0 4px 10px rgba(0,0,0,.12);
+}
+.art-frame{
+  position:relative;margin:34px auto 0;padding:10px 10px 0;background:rgba(255,255,255,.38);border:1px solid var(--line);
+  outline:1px solid rgba(198,160,80,.38);outline-offset:5px;box-shadow:0 14px 44px rgba(92,62,30,.09);
+}
+canvas.art{display:block;width:100%;height:auto;cursor:pointer;background:#f4ebd6}
+.art-frame .seal{position:absolute;left:-16px;bottom:-16px;width:52px;height:52px}
+.caption{margin:0;padding:11px 6px 12px;text-align:center;color:var(--ink-3);font-size:13px;letter-spacing:.18em}
+.caption em{font-style:normal;color:var(--gold);margin-left:6px}
+
+/* ---------- 目录 ---------- */
+.toc{margin-top:52px}
+.sec-heading{display:flex;align-items:baseline;gap:14px;margin:0 0 16px;font-size:22px;font-weight:600;letter-spacing:.3em}
+.sec-heading::before{content:"";width:18px;height:1px;background:var(--gold);align-self:center}
+.sec-heading small{font-size:12px;font-weight:400;letter-spacing:.2em;color:var(--ink-3)}
+.toc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.toc-item{position:relative;display:block;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.4);border:1px solid var(--line);padding:8px 8px 6px;transition:transform .2s,box-shadow .2s}
+.toc-item canvas{display:block;width:100%;height:auto;background:#f4ebd6}
+.toc-item .zh{display:block;font-size:15px;letter-spacing:.2em;margin-top:6px}
+.toc-item .tag{position:absolute;top:13px;left:13px;width:22px;height:22px;font-size:12px;display:grid;place-items:center;color:#fff}
+.tag-spring{background:var(--spring)} .tag-summer{background:var(--summer)} .tag-autumn{background:var(--autumn)} .tag-winter{background:var(--winter)}
+.toc-item:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(92,62,30,.1)}
+
+/* ---------- 季节与条目 ---------- */
+.seasons{margin-top:20px}
+.season{position:relative;padding:38px 0 12px 30px;border-top:1px solid var(--line);--sc:var(--gold)}
+.season-spring{--sc:var(--spring)} .season-summer{--sc:var(--summer)} .season-autumn{--sc:var(--autumn)} .season-winter{--sc:var(--winter)}
+.season::before{content:"";position:absolute;left:0;top:40px;bottom:14px;width:3px;background:var(--sc)}
+.season-head{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.season-char{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-family:var(--kai);color:#fff;background:var(--sc);flex:none;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.season-text h2{margin:0;font-size:22px;letter-spacing:.3em;font-weight:600}
+.season-text p{margin:2px 0 0;color:var(--ink-3);font-size:14px;letter-spacing:.1em}
+.entry{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:30px;padding:26px 0;border-top:1px dashed var(--line);scroll-margin-top:24px}
+.entry:first-of-type{border-top:none}
+.entry-art{position:relative;align-self:start}
+.entry-art canvas{border:1px solid var(--line)}
+.entry-art .seal{position:absolute;left:-12px;bottom:-12px;width:44px;height:44px;font-size:15px}
+.entry-title{margin:0 0 6px;font-size:26px;font-weight:600;letter-spacing:.12em}
+.entry-title small{font-size:13px;color:var(--ink-3);font-weight:400;letter-spacing:.15em;margin-left:10px}
+.entry-lead{font-size:17px;color:var(--ink);margin:0 0 14px;line-height:1.8}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tab{appearance:none;background:none;border:none;border-bottom:2px solid transparent;padding:6px 12px 8px;font:inherit;font-size:15px;letter-spacing:.15em;color:var(--ink-3);cursor:pointer;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--red)}
+.pane{display:none;color:var(--ink-2);font-size:15px;line-height:1.9}
+.pane.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1}}
+.pane p{margin:0 0 10px;text-align:justify}
+.pane p b{color:var(--ink);font-weight:600;letter-spacing:.1em;margin-right:.4em}
+.steps{list-style:none;margin:6px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:9px 0 9px 40px;border-bottom:1px dashed var(--line);color:var(--ink-2);text-align:justify}
+.steps li:last-child{border-bottom:none}
+.steps li::before{content:counter(s,cjk-ideographic);position:absolute;left:0;top:10px;width:30px;height:30px;border:1px solid var(--gold);color:var(--red);border-radius:50%;display:grid;place-items:center;font-size:14px;line-height:1}
+.steps li b{color:var(--ink);font-weight:600}
+blockquote{margin:14px 0 14px;padding:6px 0 6px 20px;border-left:3px solid var(--red);font-family:var(--kai);font-size:21px;line-height:1.6;color:var(--ink);letter-spacing:.08em}
+blockquote cite{display:block;font-style:normal;font-size:13px;color:var(--ink-3);letter-spacing:.2em;margin-top:4px;font-family:var(--serif)}
+.sub-h{display:flex;align-items:baseline;gap:12px;margin:6px 0 8px;font-size:16px;font-weight:600;letter-spacing:.16em;color:var(--ink)}
+.sub-h::before{content:"";width:14px;height:1px;background:var(--gold)}
+.sub-h small{font-size:12px;font-weight:400;letter-spacing:.1em;color:var(--ink-3)}
+.ingredients{list-style:none;margin:0 0 14px;padding:10px 14px;background:rgba(155,183,167,.13);border-left:3px solid var(--cel);font-size:14px;color:var(--ink-2)}
+.ingredients li{padding:2px 0;border-bottom:1px dotted var(--line)}
+.ingredients li:last-child{border-bottom:none}
+.ingredients b{color:var(--ink);font-weight:600;letter-spacing:.08em}
+.tips{margin-top:12px;padding:10px 14px;border:1px dashed var(--gold);background:rgba(198,160,80,.07);font-size:14px;color:var(--ink-2);line-height:1.85;text-align:justify}
+.tips b{color:var(--red);letter-spacing:.2em;margin-right:6px}
+
+/* ---------- 附录 ---------- */
+.appendix{margin-top:56px;border-top:1px solid var(--line);padding-top:36px;scroll-margin-top:24px}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 14px}
+.chip{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.4);padding:4px 12px;font:inherit;font-size:13px;letter-spacing:.12em;color:var(--ink-2);cursor:pointer}
+.chip:hover{border-color:var(--gold)}
+.chip.active{background:var(--red);border-color:var(--red);color:#fff}
+.count{font-size:12px;color:var(--ink-3);letter-spacing:.1em;margin-left:6px}
+.catalog-wrap{overflow-x:auto}
+table.catalog{width:100%;border-collapse:collapse;font-size:14px}
+.catalog th{text-align:left;font-weight:600;color:var(--ink);letter-spacing:.15em;padding:8px 10px;border-bottom:1px solid var(--gold);font-size:13px}
+.catalog td{padding:7px 10px;border-bottom:1px dotted var(--line);color:var(--ink-2);vertical-align:top;line-height:1.7}
+.catalog td:first-child{color:var(--ink);white-space:nowrap}
+.catalog td:nth-child(2){white-space:nowrap;font-size:12px;color:var(--ink-3)}
+.catalog tr.hide{display:none}
+.catalog a{color:var(--red);text-decoration:none;font-size:12px;margin-left:8px;letter-spacing:.1em}
+.catalog a:hover{text-decoration:underline}
+
+/* ---------- 页脚与侧导航 ---------- */
+.footer{margin-top:40px;padding-top:30px;border-top:1px solid var(--line);text-align:center;color:var(--ink-3);font-size:13px;letter-spacing:.22em}
+.footer .seal{display:inline-flex;width:44px;height:44px;font-size:15px;margin-bottom:14px;opacity:.92}
+.footer p{margin:4px 0}
+.footer .tiny{font-size:11px;letter-spacing:.14em;opacity:.8}
+.side-nav{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2}
+.side-nav a{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);color:var(--ink-3);font-size:13px;text-decoration:none;background:rgba(255,255,255,.5)}
+.side-nav a:hover{color:var(--red);border-color:var(--red)}
+
+@media (max-width:1200px){.side-nav{display:none}}
+@media (max-width:760px){
+  .page{padding:36px 16px 56px}
+  .side-note{display:none}
+  .toc-grid{grid-template-columns:repeat(3,1fr)}
+  .entry{grid-template-columns:1fr;gap:16px}
+  .season{padding-left:18px}
+  .art-frame .seal{left:-8px;bottom:-14px;width:44px;height:44px;font-size:16px}
+}
+@media (max-width:480px){
+  .toc-grid{grid-template-columns:repeat(2,1fr)}
+  .catalog th:nth-child(3),.catalog td:nth-child(3){display:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="eyebrow">中式甜点 · 像素图鉴</div>
+    <h1 class="title">四时甜味</h1>
+    <p class="subtitle">中式甜点图鉴 · 春夏秋冬各三味</p>
+    <div class="ornament" aria-hidden="true"><span></span><i>❖</i><span></span></div>
+    <div class="side-note">一卷尝尽南北甜</div>
+  </header>
+
+  <figure class="art-frame">
+    <canvas class="art" data-scene="hero" role="img" aria-label="像素长卷：一扇窗外四季更替，杏花、翠竹、桂花、落雪；桌上四只青瓷盘分别放着青团、绿豆糕、月饼和汤圆。"></canvas>
+    <div class="seal" aria-hidden="true"><span>四</span><span>时</span></div>
+    <figcaption class="caption">四季长卷 · 一桌尝尽春夏秋冬<em>（点击画面，撒一把当季花瓣）</em></figcaption>
+  </figure>
+
+  <nav class="toc" aria-label="目录">
+    <h2 class="sec-heading">目录 <small>十二味 · 按季分卷</small></h2>
+    <div class="toc-grid">
+      <a class="toc-item" href="#s-qingtuan"><span class="tag tag-spring">春</span><canvas class="thumb" data-scene="qingtuan"></canvas><span class="zh">青团</span></a>
+      <a class="toc-item" href="#s-xianhuabing"><span class="tag tag-spring">春</span><canvas class="thumb" data-scene="xianhuabing"></canvas><span class="zh">鲜花饼</span></a>
+      <a class="toc-item" href="#s-meihuagao"><span class="tag tag-spring">春</span><canvas class="thumb" data-scene="meihuagao"></canvas><span class="zh">梅花糕</span></a>
+      <a class="toc-item" href="#s-lvdougao"><span class="tag tag-summer">夏</span><canvas class="thumb" data-scene="lvdougao"></canvas><span class="zh">绿豆糕</span></a>
+      <a class="toc-item" href="#s-bingfen"><span class="tag tag-summer">夏</span><canvas class="thumb" data-scene="bingfen"></canvas><span class="zh">冰粉</span></a>
+      <a class="toc-item" href="#s-maqigao"><span class="tag tag-summer">夏</span><canvas class="thumb" data-scene="maqigao"></canvas><span class="zh">马蹄糕</span></a>
+      <a class="toc-item" href="#s-guihuagao"><span class="tag tag-autumn">秋</span><canvas class="thumb" data-scene="guihuagao"></canvas><span class="zh">桂花糕</span></a>
+      <a class="toc-item" href="#s-yuebing"><span class="tag tag-autumn">秋</span><canvas class="thumb" data-scene="yuebing"></canvas><span class="zh">广式月饼</span></a>
+      <a class="toc-item" href="#s-huangsu"><span class="tag tag-autumn">秋</span><canvas class="thumb" data-scene="huangsu"></canvas><span class="zh">蛋黄酥</span></a>
+      <a class="toc-item" href="#s-tangyuan"><span class="tag tag-winter">冬</span><canvas class="thumb" data-scene="tangyuan"></canvas><span class="zh">宁波汤圆</span></a>
+      <a class="toc-item" href="#s-lvdagun"><span class="tag tag-winter">冬</span><canvas class="thumb" data-scene="lvdagun"></canvas><span class="zh">驴打滚</span></a>
+      <a class="toc-item" href="#s-tanghulu"><span class="tag tag-winter">冬</span><canvas class="thumb" data-scene="tanghulu"></canvas><span class="zh">冰糖葫芦</span></a>
+    </div>
+  </nav>
+
+  <main class="seasons">
+
+    <!-- 春 -->
+    <section class="season season-spring" id="s-spring">
+      <header class="season-head"><div class="season-char">春</div><div class="season-text"><h2>春卷 · 花信</h2><p>杏花微雨，青团出笼，玫瑰入饼——一年的甜头从春天开始。</p></div></header>
+
+      <article class="entry" id="s-qingtuan">
+        <div class="entry-art"><canvas class="art" data-scene="qingtuan" role="img" aria-label="像素画：青瓷盘上三只碧绿的青团，垫着一片竹叶"></canvas><div class="seal" aria-hidden="true"><span>清</span><span>明</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">青团 <small>江南 · 清明</small></h3>
+          <p class="entry-lead">碧绿一团，糯韧绵软，豆沙的甜裹在艾草的清香里——江南人清明的味觉记忆。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>青草香</b>艾草汁（或麦青汁）揉进糯米粉，皮子带着淡淡的青草香和一丝微苦回甘。</p>
+            <p><b>软糯黏韧</b>刚蒸好时最软，放凉后更有嚼劲；豆沙馅细腻香甜，甜而不腻。</p>
+            <p><b>新式馅料</b>咸蛋黄肉松、芝麻、笋丁鲜肉……甜咸之争年年清明都要上演。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>趁温热吃，凉了回蒸 5 分钟即恢复软糯。</li>
+              <li>配一杯明前龙井或碧螺春，青草香与茶香相得。</li>
+              <li>一次一个，糯米制品不易消化；老人小孩小口慢食。</li>
+              <li>青团黏性大，吃时配茶水，避免噎着。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>青团源于江南清明的"寒食"习俗——寒食节禁火，人们用艾草汁拌糯米粉做成青色团子冷食。</p>
+            <p>相传始于唐代，宋代已流行，明清时成为江浙一带清明的必备祭品，先祭祖，后家人分食。"青"来自艾草或麦青，苏州、杭州、上海一带至今保留着清明吃青团的传统。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材 <small>约 12 个</small></p>
+            <ul class="ingredients"><li><b>糯米粉</b> 200 g　<b>粘米粉</b> 30 g</li><li><b>艾草汁</b> 约 150 ml（艾草焯水打汁，加 1 g 小苏打保绿）</li><li><b>细砂糖</b> 20 g　<b>豆沙</b> 240 g　<b>食用油</b> 少许</li></ul>
+            <ol class="steps">
+              <li>艾草洗净焯水，加少量水打成汁，温热备用。</li>
+              <li>糯米粉、粘米粉、糖混匀，倒入温热艾草汁揉成光滑面团，加少许油揉匀。</li>
+              <li>分成 30 g 一个的小剂，包入 20 g 豆沙，收口搓圆。</li>
+              <li>垫油纸或粽叶，水开后中大火蒸 12–15 分钟。</li>
+              <li>出锅趁热刷一层薄油，防粘又保色。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>面团要偏软，蒸出来才糯；小苏打别多放，多了发苦。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" id="s-xianhuabing">
+        <div class="entry-art"><canvas class="art" data-scene="xianhuabing" role="img" aria-label="像素画：两只金黄酥皮的鲜花饼，饼面有玫瑰花印"></canvas><div class="seal" aria-hidden="true"><span>花</span><span>信</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">鲜花饼 <small>云南 · 玫瑰</small></h3>
+          <p class="entry-lead">酥皮层层掉屑，玫瑰馅甜香带蜜，一口就是云南春天的花香。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>酥松掉渣</b>中式酥皮层层分明，咬下去先脆后化。</p>
+            <p><b>花香蜜甜</b>食用玫瑰花瓣糖渍成馅，花香浓郁，甜中带一丝微酸的蜜感。</p>
+            <p><b>新鲜为王</b>出炉 2 小时内酥皮最松，玫瑰馅微微流动；凉了可回烤。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>当茶点，配普洱或滇红，酥皮的油与茶的醇厚正好相抵。</li>
+              <li>出炉 2 小时内吃最佳，凉了 150℃ 回烤 5 分钟。</li>
+              <li>酥皮易掉屑，用手接着或配小碟。</li>
+              <li>一次 1–2 个，甜度较高。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>云南食用玫瑰以安宁八街、大理等地最有名，白族、傣族早有以花入食的传统。</p>
+            <p>鲜花饼相传起源于清代，因昆明"玫瑰鲜花饼"进贡宫廷而声名鹊起，乾隆年间被列为"御点"。如今春天采玫瑰做饼是云南人的日常，鲜花饼也成了云南最有代表性的伴手礼。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材 <small>8 个</small></p>
+            <ul class="ingredients"><li><b>油皮</b> 中筋粉 150 g、猪油 50 g、糖 20 g、水 60 g</li><li><b>油酥</b> 低筋粉 120 g、猪油 60 g</li><li><b>馅</b> 糖玫瑰（玫瑰酱）250 g、熟糯米粉 30 g</li></ul>
+            <ol class="steps">
+              <li>油皮、油酥分别揉匀，盖保鲜膜松弛 30 分钟。</li>
+              <li>油皮包油酥，擀开卷起，松弛 15 分钟，再擀开卷一次。</li>
+              <li>玫瑰酱拌入熟糯米粉成团，分 8 份。</li>
+              <li>面皮压平包馅，收口朝下略压扁。</li>
+              <li>180℃ 烤 20–25 分钟至金黄，薄刷一层蛋液更亮。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>玫瑰酱较湿，一定要加熟粉收干；擀卷要轻，酥层才分明。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" id="s-meihuagao">
+        <div class="entry-art"><canvas class="art" data-scene="meihuagao" role="img" aria-label="像素画：一只五瓣梅花形的粉色梅花糕，中心有豆沙和桂花"></canvas><div class="seal" aria-hidden="true"><span>梅</span><span>影</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">梅花糕 <small>南京 · 苏州</small></h3>
+          <p class="entry-lead">梅花模子蒸出来的小点心，豆沙芯、绵软体，顶上一撮红绿丝——江南街头热腾腾的小吃。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>绵软微甜</b>面糊蒸成的外皮松软，带着米糊的香。</p>
+            <p><b>爆浆豆沙</b>中间一勺热豆沙，咬开有滚烫的甜。</p>
+            <p><b>顶料丰富</b>红绿丝、白糖、松子仁，有的还加小元宵粒。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>现蒸现吃，用竹签从模子里挑出来，刚出笼最烫也最香。</li>
+              <li>从边上一层层吃，豆沙芯很烫。</li>
+              <li>配一碗桂花酒酿或豆浆。</li>
+              <li>放凉会变硬，不建议打包久放。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>梅花糕相传源于明代，与海棠糕同源，皆因模具形似梅花、海棠而得名。</p>
+            <p>最初是南京、苏州街头的提篮小吃，清代已是江南庙会与茶楼的常见点心，《儒林外史》里也有它的身影。如今南京夫子庙、苏州山塘街的梅花糕摊，仍是游客必打卡的小吃。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材 <small>8 个</small></p>
+            <ul class="ingredients"><li><b>面粉</b> 200 g　<b>糯米粉</b> 50 g　<b>细砂糖</b> 40 g　<b>酵母</b> 2 g</li><li><b>温水</b> 300 ml　<b>豆沙</b> 150 g</li><li><b>装饰</b> 红绿丝、松子仁、白糖适量</li></ul>
+            <ol class="steps">
+              <li>面粉、糯米粉、糖、酵母加温水搅成酸奶状面糊，发 30 分钟。</li>
+              <li>梅花形铜模（或小蛋糕模）刷油，倒入一半面糊，放一勺豆沙，再盖一层面糊。</li>
+              <li>撒红绿丝、松子。</li>
+              <li>水开后大火蒸 15 分钟。</li>
+              <li>用竹签沿模边挑出即可。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>面糊别倒满，蒸时会鼓起；没有模具用小碗也行。</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 夏 -->
+    <section class="season season-summer" id="s-summer">
+      <header class="season-head"><div class="season-char">夏</div><div class="season-text"><h2>夏卷 · 消暑</h2><p>竹影蝉声，凉糕与冰粉，是夏天最清爽的甜。</p></div></header>
+
+      <article class="entry" id="s-lvdougao">
+        <div class="entry-art"><canvas class="art" data-scene="lvdougao" role="img" aria-label="像素画：两块浅绿色方形的绿豆糕，饼面压着小花印"></canvas><div class="seal" aria-hidden="true"><span>消</span><span>暑</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">绿豆糕 <small>北京 · 苏州 · 广东</small></h3>
+          <p class="entry-lead">入口即化、豆香清凉，是夏天消暑的传统糕点——京式与苏式各有各的松软。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>京式</b>偏干、松，入口"噗"地散开，豆香浓烈。</p>
+            <p><b>苏式 / 粤式</b>偏润、细腻，有的加桂花或豆沙夹心。</p>
+            <p><b>清凉低甜</b>冷藏后更消暑，甜度比西点低得多。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>切小块慢慢抿着吃，配一杯花茶或乌龙。</li>
+              <li>冷藏后食用更消暑，取出回温 5 分钟口感更好。</li>
+              <li>一次 2–3 块，糕体较干，配茶不易噎。</li>
+              <li>保质期短，开封后密封冷藏，3 天内吃完。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>绿豆清热消暑，绿豆糕在唐代已有雏形，宋代已常见于市井。</p>
+            <p>明清时京式绿豆糕成为端午应节食品，民间有端午吃绿豆糕"辟邪消暑"之说；苏州的麻油绿豆糕讲究细腻油润，广东的则常加糖桂花。如今的冰皮、抹茶绿豆糕，都是传统基础上的新做法。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材</p>
+            <ul class="ingredients"><li><b>去皮绿豆</b> 250 g　<b>细砂糖</b> 50–60 g</li><li><b>玉米油或黄油</b> 40 g　<b>糖桂花</b> 1 勺（可选）</li></ul>
+            <ol class="steps">
+              <li>绿豆浸泡 4 小时，蒸 30–40 分钟至一捏就碎。</li>
+              <li>趁热加糖压成泥，过筛一遍更细。</li>
+              <li>不粘锅小火，加油炒豆沙至能成团、不粘手（约 10 分钟）。</li>
+              <li>分成 40 g 一个，入模具压花。</li>
+              <li>冷藏 1 小时定型。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>想更润可用黄油；炒时火要小，糊了会发苦。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" id="s-bingfen">
+        <div class="entry-art"><canvas class="art" data-scene="bingfen" role="img" aria-label="像素画：玻璃碗里透亮的红糖冰粉，点缀枸杞、花生碎和山楂，旁边一把小勺"></canvas><div class="seal" aria-hidden="true"><span>冰</span><span>凉</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">冰粉 <small>四川</small></h3>
+          <p class="entry-lead">透亮一碗颤巍巍，红糖汁、花生碎、山楂片——四川夏天的"续命神器"。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>滑嫩清凉</b>假酸浆籽搓出的天然果胶凝成，像更嫩的果冻，滑、凉、微微带弹。</p>
+            <p><b>红糖焦香</b>红糖汁给焦香，花生碎给酥脆，山楂片、葡萄干给酸甜。</p>
+            <p><b>清甜不腻</b>整体甜度低、冰凉清爽，比冰淇淋更"透心凉"。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>街边小店现调现吃，10 分钟内吃完最佳。</li>
+              <li>趁冰凉吃，冰粉化了会出水。</li>
+              <li>标配"三件套"：红糖汁 + 花生碎 + 山楂片，加醪糟更地道。</li>
+              <li>夏天当下午茶或夜宵，一碗就够。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>冰粉起源于四川彭山，相传清末一位女子进山采药，偶然发现假酸浆籽在水中搓揉能凝成冰凉透明的"粉"，于是挑担售卖，传遍川渝。</p>
+            <p>它的原料是假酸浆（一种茄科植物）的种子，富含果胶，搓揉后自然凝结。如今它是川渝夏日街头最常见的小吃。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材 <small>2 碗</small></p>
+            <ul class="ingredients"><li><b>冰粉籽</b>（假酸浆籽）50 g　<b>凉开水</b> 1200 ml</li><li><b>石灰水</b> 食用石灰 5 g + 水 200 ml，澄清取上清液</li><li><b>配料</b> 红糖 60 g、花生碎、山楂片、葡萄干、白芝麻</li></ul>
+            <ol class="steps">
+              <li>冰粉籽装纱布袋，浸入凉开水反复搓揉 8–10 分钟至水变黏滑。</li>
+              <li>倒入 2 勺石灰水，顺一个方向搅 1 分钟，静置 2–3 小时凝固（冷藏更佳）。</li>
+              <li>红糖加 80 ml 水小火熬成浓糖汁，放凉。</li>
+              <li>冰粉用勺子划成块盛碗，淋红糖汁，撒花生碎、山楂片、葡萄干。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>嫌麻烦可用市售冰粉粉（1 袋 + 500 ml 开水冲开晾凉）代替手搓。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" id="s-maqigao">
+        <div class="entry-art"><canvas class="art" data-scene="maqigao" role="img" aria-label="像素画：两块半透明琥珀色的马蹄糕，撒着桂花"></canvas><div class="seal" aria-hidden="true"><span>爽</span><span>脆</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">马蹄糕 <small>广东</small></h3>
+          <p class="entry-lead">半透明琥珀色，马蹄粒粒爽脆——蒸糕里少有的"弹牙"派。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>爽脆弹牙</b>马蹄粉浆蒸熟后呈半透明茶黄，口感爽脆有嚼劲。</p>
+            <p><b>马蹄清甜</b>马蹄粒的清甜与红糖的焦香交织。</p>
+            <p><b>冷热两宜</b>蒸热吃更软，冷藏后更硬实弹牙。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>茶楼里当茶点，配普洱或菊花茶。</li>
+              <li>蒸热吃更软，煎至两面微焦则外脆内弹。</li>
+              <li>切块常温吃，冷藏后更有嚼劲。</li>
+              <li>一次 2–3 块，马蹄糕偏甜。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>马蹄（荸荠）在广东广泛种植，马蹄粉做的糕相传源于清代广州泮塘一带——泮塘"五秀"（马蹄、莲藕、菱角、茭笋、茨菇）中的马蹄被做成糕点，后来在茶楼流行。</p>
+            <p>广式马蹄糕与伦教糕、萝卜糕并称粤式茶楼"三糕"。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材 <small>6 寸</small></p>
+            <ul class="ingredients"><li><b>马蹄粉</b> 150 g　<b>红糖或片糖</b> 120 g　<b>清水</b> 650 ml</li><li><b>马蹄</b> 4 个，切小粒</li></ul>
+            <ol class="steps">
+              <li>马蹄粉加 300 ml 水开成生浆，搅匀过筛。</li>
+              <li>红糖加 350 ml 水煮化并煮沸。</li>
+              <li>取 2 勺生浆冲入糖水，快速搅成半熟浆。</li>
+              <li>熟浆倒回剩余生浆搅匀，拌入马蹄粒。</li>
+              <li>模具刷油，倒入粉浆，大火蒸 25–30 分钟至透明；放凉脱模切块。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>粉浆搅匀再蒸，中途不开盖，糕体才透亮。</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 秋 -->
+    <section class="season season-autumn" id="s-autumn">
+      <header class="season-head"><div class="season-char">秋</div><div class="season-text"><h2>秋卷 · 团圆</h2><p>桂子飘香，月饼上桌，秋天是属于团圆的甜。</p></div></header>
+
+      <article class="entry" id="s-guihuagao">
+        <div class="entry-art"><canvas class="art" data-scene="guihuagao" role="img" aria-label="像素画：青瓷盘里三块桂花糕，旁边一盏冒着热气的茶，左后方青瓷瓶里插着桂花枝"></canvas><div class="seal" aria-hidden="true"><span>桂</span><span>香</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">桂花糕 <small>江南 · 秋</small></h3>
+          <p class="entry-lead">桂花糕的好吃，在于"清"与"糯"两个字：甜得干净，口感温柔，而桂花的香气比甜味停留得更久。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>清甜不腻</b>甜度克制，以冰糖或细砂糖提味，连吃三块也不觉得齁。</p>
+            <p><b>软糯带松</b>糯米粉给黏糯，粘米粉给松软，口感介于糕与团之间，放凉也不发硬。</p>
+            <p><b>桂香萦绕</b>糖桂花的香在鼻腔里停留得比甜味更久，是这款糕点的"魂"。</p>
+            <p><b>温冷两宜</b>温热时米香明显、更软；冷藏后紧实弹牙，配热茶最好。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li><b>切小块。</b>出锅晾至微温，刀蘸水切成 3 厘米见方的小块，蘸水可以防粘刀。</li>
+              <li><b>配一盏茶。</b>乌龙、碧螺春、茉莉花茶皆宜，热茶解甜，茶香与桂香互相衬托。</li>
+              <li><b>淋一勺糖桂花。</b>吃前淋少许糖桂花或撒几朵干桂花，香气会立刻"活"过来。</li>
+              <li><b>冷热皆宜。</b>喜欢软糯就温热吃；夏天冷藏一小时，冰冰凉凉、紧实弹牙。</li>
+              <li><b>小提醒。</b>糯米制品饱腹感强，一次两三块足矣；老人小孩细嚼慢咽，当天吃完最好。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>桂花在中国已栽培两千余年，"食桂"的风俗几乎与种桂的历史一样长。早在《山海经》里就有"招摇之山，其上多桂"的记载；到了唐宋，人们开始以糖渍桂花制成"糖桂花"，为糕点、汤圆、藕粉添香。</p>
+            <p>桂花糕相传便在此时随着"赏桂、食桂"的风俗在江南流行开来——每到秋日桂花开，南京、苏州、杭州一带的糕团铺子都会挂出"新糖桂花上市"的招牌。</p>
+            <blockquote>桂子月中落，天香云外飘。<cite>—— 宋之问《灵隐寺》</cite></blockquote>
+            <p>明清时期，桂花糕已是江南茶楼里的常见茶点。文人们取"蟾宫折桂"的寓意，把它当作秋闱前后讨彩头的吉食；如今也常有人在考试季蒸上一笼，讨一个"折桂"的好彩头。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材 <small>6 寸方模或饭盒一只，约 12 块</small></p>
+            <ul class="ingredients"><li><b>糯米粉</b> 100 g　<b>粘米粉</b> 100 g　<b>细砂糖</b> 40 g</li><li><b>清水或牛奶</b> 约 110–130 ml</li><li><b>糖桂花</b> 2 大勺　<b>干桂花</b> 少许</li></ul>
+            <ol class="steps">
+              <li><b>混粉。</b>糯米粉、粘米粉、糖放入大碗，干拌均匀。</li>
+              <li><b>加水搓粉。</b>水分次加入，边加边用手指搓拌，直到粉能"捏得成团、一碰就散"的湿沙状。吸水量因粉而异，以状态为准。</li>
+              <li><b>过筛入模。</b>模具铺湿屉布或油纸，粉过粗筛落入，不要按压，用刮板轻轻刮平——松松的粉蒸出来才松软。</li>
+              <li><b>撒桂上锅。</b>表面淋一半糖桂花、撒干桂花，水开后大火蒸 25–30 分钟，关火再焖 5 分钟，中途不要开盖。</li>
+              <li><b>冷却切块。</b>晾至不烫手再脱模，刀蘸水切块，吃前再淋少许糖桂花。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>想要更"弹"的口感，糯米粉与粘米粉用 7 : 3；想要更松，调成 5 : 5。糖桂花可以自己做：鲜桂花去梗、洗净晾干，与白砂糖按 1 : 2 一层糖一层花装进干净玻璃瓶，密封冷藏两周以上即成。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" id="s-yuebing">
+        <div class="entry-art"><canvas class="art" data-scene="yuebing" role="img" aria-label="像素画：一只花纹广式月饼，旁边一块切开的月饼露出莲蓉和咸蛋黄"></canvas><div class="seal" aria-hidden="true"><span>团</span><span>圆</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">广式月饼 <small>广东 · 中秋</small></h3>
+          <p class="entry-lead">糖浆皮油润光亮，莲蓉蛋黄是经典——中秋节的团圆，都在这块饼里。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>皮薄油润</b>转化糖浆饼皮柔软油亮，回油后微甜带韧。</p>
+            <p><b>莲蓉绵密</b>白莲蓉细腻香甜，甜度高。</p>
+            <p><b>蛋黄起沙</b>咸蛋黄油润起沙，甜咸相冲又相成。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>切成八份，一家人分着吃，每人一至两块。</li>
+              <li>配一壶普洱、菊花茶或乌龙解腻。</li>
+              <li>回油 2–3 天后皮最软；开封后密封冷藏，1 周内吃完。</li>
+              <li>热吃可 150℃ 回烤 5 分钟，皮更香。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>广式月饼起源于清末广州，以莲香楼、陶陶居等老字号为代表。它的特色是转化糖浆饼皮与"回油"工艺——饼皮放置后变软变亮。</p>
+            <p>1889 年广州莲香楼首创莲蓉月饼，之后"蛋黄莲蓉"成为广式月饼的代名词。如今它是中秋出口最多的月饼品类。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材 <small>50 g 模具 × 10</small></p>
+            <ul class="ingredients"><li><b>饼皮</b> 转化糖浆 110 g、枧水 2 g、花生油 40 g、低筋粉 160 g</li><li><b>馅</b> 白莲蓉 350 g、咸蛋黄 10 个</li></ul>
+            <ol class="steps">
+              <li>糖浆、枧水、油搅匀，筛入面粉拌成团，松弛 2 小时。</li>
+              <li>咸蛋黄喷白酒，150℃ 烤 5 分钟。</li>
+              <li>皮分 20 g、馅分 35 g，皮包馅，收口捏紧，入模具压花。</li>
+              <li>200℃ 预热，喷水烤 5 分钟定型，取出薄刷蛋液，再烤 12–15 分钟上色。</li>
+              <li>放凉密封，回油 2 天再吃。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>枧水不可多，多了皮会苦；蛋液要刷得薄。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" id="s-huangsu">
+        <div class="entry-art"><canvas class="art" data-scene="huangsu" role="img" aria-label="像素画：一只盖着红印的蛋黄酥，旁边切开的一只露出豆沙和咸蛋黄"></canvas><div class="seal" aria-hidden="true"><span>酥</span><span>香</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">蛋黄酥 <small>台湾 · 苏州</small></h3>
+          <p class="entry-lead">一层层酥皮包着红豆沙和整颗咸蛋黄，切开就能看见"金黄的落日"。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>层层分明</b>油皮包油酥反复卷起，烤后薄脆掉渣。</p>
+            <p><b>甜咸相成</b>红豆沙甜细，咸蛋黄油润起沙，一口四种口感：酥、甜、咸、沙。</p>
+            <p><b>新式变化</b>加麻薯、肉松的"新式蛋黄酥"近年很受欢迎。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>当下午茶，配乌龙或高山茶。</li>
+              <li>切开两半，让蛋黄与豆沙都露出来更好看。</li>
+              <li>出炉 1 小时内吃皮最酥；密封常温 2 天、冷藏 5 天，回烤 5 分钟恢复酥脆。</li>
+              <li>一次一个，油酥量大。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>蛋黄酥源于苏式月饼的酥皮工艺，在台湾被发扬光大——台式月饼以蛋黄酥为主流，中秋前后热卖。</p>
+            <p>苏式、广式师傅也各有版本，近年它已成为中秋"网红"点心。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材 <small>8 个</small></p>
+            <ul class="ingredients"><li><b>油皮</b> 中筋粉 150 g、猪油 55 g、糖 20 g、水 60 g</li><li><b>油酥</b> 低筋粉 120 g、猪油 60 g</li><li><b>馅</b> 红豆沙 320 g、咸蛋黄 8 个（喷酒烤 5 分钟）</li></ul>
+            <ol class="steps">
+              <li>油皮、油酥分别揉好，松弛 30 分钟。</li>
+              <li>油皮包油酥，擀卷两次，每次松弛 15 分钟。</li>
+              <li>豆沙包住蛋黄。</li>
+              <li>面皮包馅，收口朝下。</li>
+              <li>表面刷两次蛋黄液，撒黑芝麻，180℃ 烤 25 分钟至金黄。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>全程盖保鲜膜防干；擀卷要轻，酥层才分明。</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 冬 -->
+    <section class="season season-winter" id="s-winter">
+      <header class="season-head"><div class="season-char">冬</div><div class="season-text"><h2>冬卷 · 围炉</h2><p>梅雪围炉，一碗汤圆、一串糖葫芦，暖手也暖心。</p></div></header>
+
+      <article class="entry" id="s-tangyuan">
+        <div class="entry-art"><canvas class="art" data-scene="tangyuan" role="img" aria-label="像素画：一只青花瓷碗里盛着白胖的汤圆和撒了桂花的清汤"></canvas><div class="seal" aria-hidden="true"><span>团</span><span>圆</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">宁波汤圆 <small>浙江 · 冬至 / 元宵</small></h3>
+          <p class="entry-lead">水磨糯米粉做皮，黑洋酥一咬流心——江南冬天的暖意。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>滑糯有劲</b>水磨糯米粉做皮，糯而不粘牙。</p>
+            <p><b>黑洋酥流心</b>黑芝麻炒香磨粉，加猪板油和糖搓成馅，咬开滚烫香甜。</p>
+            <p><b>桂花点睛</b>汤里撒一点糖桂花，香气更清。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>水开下锅，浮起后再煮 1 分钟，连汤盛碗。</li>
+              <li>配糖桂花或醪糟，或做酒酿圆子。</li>
+              <li>一次 6–8 颗，糯米加猪油不好消化。</li>
+              <li>刚出锅的芝麻馅很烫，老人小孩小口吃。</li>
+              <li>冷冻可存 1 个月，不需解冻直接煮。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>宁波是"汤圆之乡"，相传始于宋元，以黑芝麻、猪油、白糖入馅，因煮时浮沉而称"浮元子"。</p>
+            <p>明朝时它已是宁波人春节、元宵的必吃点心，宁波"缸鸭狗"汤圆店是百年老字号。江南冬至、元宵吃汤圆，寓意"团团圆圆"。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材 <small>约 30 颗</small></p>
+            <ul class="ingredients"><li><b>皮</b> 水磨糯米粉 300 g、温水 240 g</li><li><b>馅</b> 熟黑芝麻 150 g、糖粉 80 g、猪板油 80 g（或黄油）</li></ul>
+            <ol class="steps">
+              <li>黑芝麻炒香，冷却后磨粉，加糖粉。</li>
+              <li>加入剁碎的猪板油搓匀，冷藏至硬，搓成 8 g 一个的小球。</li>
+              <li>糯米粉加温水揉成团，分 15 g 一个剂子。</li>
+              <li>皮包馅收口搓圆，手上蘸干粉。</li>
+              <li>水开下锅，浮起后加一次凉水，再煮 2 分钟；连汤盛碗，撒糖桂花。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>猪板油是"流沙"的关键，可用黄油替代但风味不同。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" id="s-lvdagun">
+        <div class="entry-art"><canvas class="art" data-scene="lvdagun" role="img" aria-label="像素画：青瓷盘上三卷裹着黄豆面的驴打滚，断面露出红豆沙的漩涡"></canvas><div class="seal" aria-hidden="true"><span>年</span><span>味</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">驴打滚 <small>北京 · 春节</small></h3>
+          <p class="entry-lead">黄豆面里"打了个滚"的糯米卷，豆沙芯，干香与软糯并存——老北京庙会上的年味。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>豆面干香</b>外层炒香的黄豆面，干爽微甜带豆香。</p>
+            <p><b>糯米黏韧</b>蒸熟的糯米软糯黏牙，裹着红豆沙。</p>
+            <p><b>干湿对比</b>入口先是豆面的干爽，再是糯米的黏，最后是豆沙的甜。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>现买现吃，趁软的时候入口。</li>
+              <li>配一碗小米粥或茉莉花茶，豆面较干。</li>
+              <li>切块一口一块，不要大口，豆面容易呛。</li>
+              <li>一次 2–3 块；冷藏会变硬，回蒸 5 分钟恢复。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>驴打滚是老北京传统小吃，源于满族"黏食"传统，原是东北、河北一带的豆面糕，因最后在黄豆面里滚一遍，像驴在黄土地上打滚扬起尘土而得名。</p>
+            <p>清末《燕都小食品杂咏》有"红糖水馅巧安排，黄面成团豆里埋"之句。春节、庙会，它仍是北京人必吃的年味小吃。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材</p>
+            <ul class="ingredients"><li><b>糯米粉</b> 200 g　<b>温水</b> 160 g</li><li><b>黄豆面</b> 120 g　<b>红豆沙</b> 200 g</li></ul>
+            <ol class="steps">
+              <li>黄豆面小火干炒 5–8 分钟至微黄出香，盛出晾凉。</li>
+              <li>糯米粉加温水揉成团，盘底抹油压成 1 cm 厚，大火蒸 20 分钟。</li>
+              <li>案板铺一半黄豆面，放上蒸好的糯米，蘸黄豆面擀成 0.5 cm 厚的片。</li>
+              <li>抹上豆沙，卷起，滚上剩余黄豆面。</li>
+              <li>切块装盘，再撒少许黄豆面。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>糯米很粘，用刮板蘸豆面操作。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry" id="s-tanghulu">
+        <div class="entry-art"><canvas class="art" data-scene="tanghulu" role="img" aria-label="像素画：一串斜放在青瓷盘上的冰糖葫芦，五颗山楂裹着糖壳"></canvas><div class="seal" aria-hidden="true"><span>冰</span><span>甜</span></div></div>
+        <div class="entry-body">
+          <h3 class="entry-title">冰糖葫芦 <small>北京 · 冬日街头</small></h3>
+          <p class="entry-lead">一串山楂裹着冰糖壳，咬下去"咔嚓"一声，酸甜冰凉——北方冬天的童年。</p>
+          <div class="tabs" role="tablist"><button class="tab active" data-tab="taste">口味</button><button class="tab" data-tab="how">怎么吃</button><button class="tab" data-tab="origin">由来</button><button class="tab" data-tab="recipe">做法</button></div>
+          <div class="pane active" data-pane="taste">
+            <p><b>糖壳脆甜</b>冰糖熬成的薄壳，咬碎清脆、甜而不粘牙。</p>
+            <p><b>山楂酸甜</b>果肉紧实，酸得精神。</p>
+            <p><b>花样翻新</b>山药豆、葡萄、橘子、草莓……但山楂的最经典。</p>
+          </div>
+          <div class="pane" data-pane="how">
+            <ol class="steps">
+              <li>拿着串从上往下一颗颗咬，糖壳脆，小心糖渣。</li>
+              <li>现买现吃，糖壳遇热会化。</li>
+              <li>配一杯热茶或烤红薯，一冷一热。</li>
+              <li>一次一串，山楂酸，胃不好的人少吃。</li>
+            </ol>
+          </div>
+          <div class="pane" data-pane="origin">
+            <p>冰糖葫芦相传起源于南宋：宋光宗的黄妃久病不愈，一位郎中以"冰糖熬山楂"给她食用，后流传民间。</p>
+            <p>明清时它已是北京冬季街头的小吃，《燕京岁时记》里记有"冰糖葫芦"之名。北方冬天，庙会、胡同里扛着草靶插糖葫芦的小贩，是几代人的记忆。</p>
+          </div>
+          <div class="pane" data-pane="recipe">
+            <p class="sub-h">食材</p>
+            <ul class="ingredients"><li><b>山楂</b> 15 颗　<b>冰糖</b> 200 g　<b>清水</b> 100 ml</li><li><b>竹签</b> 5 根　<b>白醋</b> 几滴（可选）</li></ul>
+            <ol class="steps">
+              <li>山楂洗净去核，用竹签串成 4–5 颗一串。</li>
+              <li>冰糖和水入锅，大火煮开，转中小火熬 15–20 分钟，糖浆由大泡变小泡、颜色微黄，滴入冷水能立刻变硬即可（约 150–160℃）。</li>
+              <li>关火，锅倾斜，把山楂串快速滚一圈，放在涂油的盘子上。</li>
+              <li>静置 5 分钟，糖壳变脆。</li>
+            </ol>
+            <div class="tips"><b>小贴士</b>熬糖是关键，火大了发苦、小了不脆，可加几滴白醋防返砂。</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <section class="appendix" id="appendix">
+    <h2 class="sec-heading">附录 · 中式甜点名录 <small>按类别筛选</small></h2>
+    <div class="filters" id="filters">
+      <button class="chip active" data-cat="全部">全部</button>
+      <button class="chip" data-cat="糕类">糕类</button>
+      <button class="chip" data-cat="酥点">酥点</button>
+      <button class="chip" data-cat="糯米团">糯米团</button>
+      <button class="chip" data-cat="糖水羹糊">糖水羹糊</button>
+      <button class="chip" data-cat="街头节令">街头节令</button>
+      <button class="chip" data-cat="港台新式">港台新式</button>
+      <span class="count" id="cat-count"></span>
+    </div>
+    <div class="catalog-wrap">
+      <table class="catalog">
+        <thead><tr><th>名称</th><th>类别</th><th>地域</th><th>一句话</th></tr></thead>
+        <tbody id="catalog-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="seal" aria-hidden="true"><span>闲</span><span>趣</span></div>
+    <p>一碟甜点 · 半盏清茶 · 四时闲时</p>
+    <p class="tiny">像素画由 Canvas 逐格绘制 · 花瓣与茶烟为动态效果</p>
+  </footer>
+
+</div>
+
+<nav class="side-nav" aria-label="季节导航">
+  <a href="#s-spring">春</a><a href="#s-summer">夏</a><a href="#s-autumn">秋</a><a href="#s-winter">冬</a><a href="#appendix">录</a>
+</nav>
+
+<script>
+/*SCENE-START*/
+// ================= 像素引擎 =================
+const PAL = {
+  wall:'#f4ebd6', wall2:'#eadfc3', wallW:'#f0eeea', wallW2:'#e2e1dc',
+  frame:'#7a5642', frameD:'#57392b',
+  sky:'#e4ede6', sky2:'#cfdfd6', skyW:'#e9edf1', skyW2:'#d2dae1',
+  snow:'#ffffff', snowSh:'#e4eaee',
+  bamboo:'#6f9160', bambooD:'#4e7047', bambooL:'#9cba8b',
+  table:'#cfa983', table2:'#bb936d', table3:'#a27a56', tableL:'#dcb896', edge:'#8a6546',
+  cel:'#c3d8cd', cel2:'#a9c5b8', cel3:'#8dab9e', celHi:'#e4f0ea',
+  cup:'#f8f4ec', cupHi:'#ffffff', cupSh:'#d8cfbe', blue:'#66849f', tea:'#b8702c', tea2:'#9d5e22',
+  steam:'#fbf7ee', steam2:'#efe6d3',
+  twig:'#7a5a40', leaf:'#5c7a4c', leafL:'#7f9d6b',
+  paper:'#f9f4e8', ink:'#3b302a', red:'#b5432c',
+  pink:'#f3b7c6', pinkD:'#e28fa5', pinkW:'#fbe3e9',
+  plum:'#d9404a', plumD:'#b32a35', plumC:'#f3d5a6',
+  cake:'#f5e1a2', cakeHi:'#fbedc5', cakeSh:'#dfc27a', cakeSh2:'#c8a25a', osm:'#e6b43c', osm2:'#cb8f2b',
+  qt:'#78ad52', qtHi:'#a3cf78', qtSh:'#5a8a3a', qtSh2:'#456b2c', bean:'#5a3a2e', beanHi:'#7d5546',
+  flb:'#dcae6a', flbHi:'#f0d29a', flbSh:'#b98a46', flbSh2:'#966d33', rose:'#d97b8a', roseD:'#b95a6d', roseW:'#f7d6dc',
+  mh:'#e9b9b6', mhHi:'#f6d9d5', mhSh:'#cf9390', mhDeep:'#b95a60', cream:'#f8f0e4', stamen:'#e8c15a',
+  ld:'#c8dbae', ldHi:'#e3efcf', ldSh:'#a7c089', ldSh2:'#8ea873', ldImp:'#9dbd7c',
+  glass:'#d7e4e6', glassD:'#b9cdd0', jelly:'#e6f0ef', syrup:'#7a3f22', syrup2:'#9a5a35', goji:'#d9452f', gojiHi:'#f07a5a', peanut:'#dcb87c', mint:'#7fb06a', spoon:'#c9ccd0',
+  mq:'#d9a24a', mqHi:'#f0cc7e', mqSh:'#b67e2e', mqSh2:'#94601f',
+  yb:'#b9732e', ybHi:'#d9954a', ybSh:'#8d5320', ybSh2:'#6e3f14', ybPat:'#dcb06a', lotus:'#d9b86a', yolk:'#e6912a', yolkHi:'#f3b553',
+  yhs:'#d9a05a', yhsHi:'#efcd90', yhsSh:'#b57c38', yhsSh2:'#8f5c25', paste:'#d2c58a',
+  ball:'#f8f6f0', ballHi:'#ffffff', ballSh:'#dcd6c8', ballSh2:'#c4bdad', broth:'#e9e4d8',
+  sf:'#dcc28c', sfHi:'#ecd9ad', sfSh:'#bda065', sfSh2:'#9c7f48',
+  haw:'#c8312f', hawHi:'#f1efe6', hawSh:'#8e1e1e', hawSh2:'#6a1414', stick:'#d8c59a', stickD:'#bfa877',
+};
+const IDX = {}, RGB = [];
+for (const n in PAL) { IDX[n] = RGB.length; const h = PAL[n]; RGB.push([1, 3, 5].map(o => parseInt(h.slice(o, o + 2), 16))); }
+
+let W = 96, H = 72, cur = null;
+const CAKE = {c:'cake',hi:'cakeHi',sh:'cakeSh',sh2:'cakeSh2'}, LD = {c:'ld',hi:'ldHi',sh:'ldSh',sh2:'ldSh2'}, MQ = {c:'mq',hi:'mqHi',sh:'mqSh',sh2:'mqSh2'},
+      YB = {c:'yb',hi:'ybHi',sh:'ybSh',sh2:'ybSh2'}, YHS = {c:'yhs',hi:'yhsHi',sh:'yhsSh',sh2:'yhsSh2'}, FLB = {c:'flb',hi:'flbHi',sh:'flbSh',sh2:'flbSh2'};
+
+function P(x, y, c) { x |= 0; y |= 0; if (x >= 0 && x < W && y >= 0 && y < H) cur[y * W + x] = (typeof c === 'number') ? c : IDX[c]; }
+function R(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) P(x + i, y + j, c); }
+function E(cx, cy, rx, ry, c, only) {
+  ry = Math.max(1, ry);
+  const oc = only === undefined ? -1 : IDX[only];
+  for (let dy = -ry; dy <= ry; dy++) {
+    const t = Math.sqrt(Math.max(0, 1 - (dy / ry) * (dy / ry)));
+    const ex = Math.round(rx * t);
+    for (let dx = -ex; dx <= ex; dx++) {
+      const x = cx + dx, y = cy + dy;
+      if (x < 0 || x >= W || y < 0 || y >= H) continue;
+      if (oc < 0 || cur[y * W + x] === oc) P(x, y, c);
+    }
+  }
+}
+const pts = (list, c) => list.forEach(([x, y]) => P(x, y, c));
+function line(x0, y0, x1, y1, c) {
+  let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1, dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1, err = dx + dy;
+  for (;;) { P(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
+}
+function mulberry(seed) {
+  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+// 球体：带左上高光、右下阴影
+function ball(cx, cy, r, c, hi, sh, sh2, spec) {
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const d2 = dx * dx + dy * dy; if (d2 > r * r + r * 0.8) continue;
+    let col = c; const s = (dx + dy) / r;
+    if (d2 >= r * r - r * 0.9) col = sh2; else if (s > 0.9) col = sh2; else if (s > 0.25) col = sh; else if (s < -0.45) col = hi;
+    P(cx + dx, cy + dy, col);
+  }
+  if (spec) { P(cx - r + 2, cy - r + 2, spec); P(cx - r + 1, cy - r + 3, spec); }
+}
+function leafC(x, y, s, c1, c2) { P(x, y, c1); P(x + s, y, c2); P(x + 2 * s, y - 1, c1); P(x + 3 * s, y - 1, c2); P(x + 4 * s, y - 2, c1); }
+function bigLeaf(x0, y0, len, s, c1, c2) { for (let i = 0; i < len; i++) { const dy = -(i >> 2); P(x0 + i * s, y0 + dy, c1); P(x0 + i * s, y0 + 1 + dy, c2); if (i > 1 && i < len - 2) P(x0 + i * s, y0 + 2 + dy, c1); } }
+function flower(x, y) { P(x, y, 'osm'); P(x + 1, y - 1, 'osm2'); P(x - 1, y - 1, 'osm'); P(x + 1, y + 1, 'osm2'); P(x - 1, y + 1, 'osm'); P(x, y - 2, 'osm'); }
+function blossomPink(x, y) { P(x, y, 'pink'); P(x + 1, y - 1, 'pinkW'); P(x - 1, y - 1, 'pink'); P(x, y - 2, 'pinkD'); P(x + 1, y + 1, 'pink'); P(x - 1, y + 1, 'pinkW'); P(x, y + 2, 'pink'); P(x + 2, y, 'pinkW'); P(x - 2, y, 'pink'); }
+function blossomPlum(x, y) { P(x, y, 'plumC'); P(x, y - 1, 'plum'); P(x + 1, y, 'plum'); P(x, y + 1, 'plum'); P(x - 1, y, 'plum'); P(x + 1, y - 1, 'plumD'); P(x - 1, y + 1, 'plumD'); P(x + 1, y + 1, 'plum'); P(x - 1, y - 1, 'plum'); }
+function ring3(cx, cy, c, cc) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) P(cx + dx, cy + dy, (dx === 0 && dy === 0) ? (cc || c) : c); }
+
+// 斜二测方块（糕类）
+function block(cx, baseY, w, h, d, C, seed, o) {
+  o = o || {};
+  const x0 = cx - (w >> 1), rnd = mulberry(seed);
+  R(x0, baseY - h, w, h, C.c);
+  if (o.speckle !== false) for (let y = baseY - h + 1; y < baseY - 1; y++) for (let x = x0 + 1; x < x0 + w - 1; x++) { const r = rnd(); if (r < 0.10) P(x, y, C.hi); else if (r > 0.93) P(x, y, C.sh); }
+  if (o.dither) for (let y = baseY - h + 1; y < baseY - 1; y++) for (let x = x0 + 1; x < x0 + w - 1; x++) { if (((x * 2 + y * 3) & 7) === 0) P(x, y, C.hi); else if (((x + y * 5) & 15) === 0) P(x, y, C.sh); }
+  R(x0, baseY - h, w, 1, C.hi); R(x0, baseY - h, 1, h, C.hi); R(x0 + w - 1, baseY - h, 1, h, C.sh); R(x0, baseY - 1, w, 1, C.sh);
+  for (let i = 0; i < d; i++) R(x0 + i, baseY - h - 1 - i, w, 1, (i === 0 || i === d - 1) ? C.c : C.hi);
+  for (let i = 0; i < d; i++) { const x = x0 + w + i; for (let y = baseY - h - i; y <= baseY - 1 - i; y++) P(x, y, ((y * 3 + i) & 3) === 0 ? C.sh2 : C.sh); P(x, baseY - 1 - i, C.sh2); }
+  if (o.flowers) {
+    const n = 5 + (w >> 1);
+    for (let k = 0; k < n; k++) { const i = Math.floor(rnd() * d); const x = x0 + i + 1 + Math.floor(rnd() * (w - 2)); const y = baseY - h - 1 - i; P(x, y, 'osm'); if (rnd() < 0.45) P(x + 1, y, 'osm2'); }
+    for (let k = 0; k < 3; k++) P(x0 + 2 + Math.floor(rnd() * (w - 4)), baseY - h + 2 + Math.floor(rnd() * (h - 3)), 'osm2');
+  }
+  if (o.imprint) o.imprint(x0 + (d >> 1) + (w >> 1), baseY - h - 1 - (d >> 1));
+}
+// 圆饼（月饼、鲜花饼）：侧面 + 顶面
+function pastry(cx, topY, rx, ry, h, C, top) {
+  R(cx - rx, topY, rx * 2 + 1, h, C.c);
+  R(cx - rx, topY, 1, h, C.hi); R(cx + rx - 2, topY, 3, h, C.sh);
+  for (let y = 1; y <= ry; y++) {
+    const hw = Math.round(rx * Math.sqrt(1 - (y / ry) * (y / ry)));
+    R(cx - hw, topY + h - 1 + y, hw * 2 + 1, 1, y >= ry - 1 ? C.sh2 : C.c);
+    if (y < ry - 1) { for (let k = 0; k < 3; k++) P(cx + hw - k, topY + h - 1 + y, C.sh); P(cx - hw, topY + h - 1 + y, C.hi); }
+  }
+  E(cx, topY, rx, ry, C.hi);
+  if (top) top(cx, topY, rx, ry);
+}
+// 切块：断面露出馅与蛋黄
+function cutPiece(cx, baseY, w, h, d, rind, rindHi, rindSh, paste, yolk) {
+  const x0 = cx - (w >> 1);
+  R(x0, baseY - h, w, h, paste);
+  R(x0, baseY - h, 2, h, rind); R(x0, baseY - h, w, 1, rind);
+  const yc = baseY - (h >> 1);
+  E(cx + 1, yc, 3, 3, yolk); P(cx + 1, yc - 1, 'yolkHi'); P(cx + 2, yc, 'yolkHi');
+  for (let i = 0; i < d; i++) R(x0 + i, baseY - h - 1 - i, w, 1, i === d - 1 ? rind : rindHi);
+  for (let i = 0; i < d; i++) { const x = x0 + w + i; for (let y = baseY - h - i; y <= baseY - 1 - i; y++) P(x, y, rindSh); }
+  R(x0, baseY - 1, w, 1, rindSh);
+  for (let x = x0 + 2; x < x0 + w - 2; x += 3) P(x + (d >> 1), baseY - h - 1 - (d >> 1), rind);
+}
+// 碗（汤圆、冰粉）
+function bowl(cx, rimY, rx, ry, depth, o) {
+  E(cx + 1, rimY + depth + 2, rx + 2, Math.max(1, ry - 2), 'table3');
+  for (let y = 0; y <= depth; y++) {
+    const t = y / depth, hw = Math.max(3, Math.round(rx * (1 - 0.55 * t * t)));
+    R(cx - hw, rimY + y, hw * 2 + 1, 1, o.c);
+    P(cx - hw, rimY + y, o.glass ? o.sh : o.hi); P(cx - hw + 1, rimY + y, o.hi);
+    for (let k = 0; k < 3; k++) P(cx + hw - k, rimY + y, o.sh);
+  }
+  { const hw = Math.max(3, Math.round(rx * 0.45)); R(cx - hw, rimY + depth, hw * 2 + 1, 1, o.sh2); }
+  if (o.band) { const hw = Math.max(3, Math.round(rx * (1 - 0.55 * 25 / (depth * depth)))); for (let x = cx - hw + 3; x <= cx + hw - 3; x++) if (((x - cx) & 3) !== 3) P(x, rimY + 5, o.band); }
+  if (o.glass) for (let y = rimY + 2; y < rimY + depth - 1; y += 3) { const t = (y - rimY) / depth, hw = Math.max(3, Math.round(rx * (1 - 0.55 * t * t))); P(cx + hw - 1, y, 'snow'); }
+  E(cx, rimY, rx, ry, o.sh2);
+  E(cx, rimY, rx - 1, ry - 1, o.liquid);
+  R(cx - rx + 3, rimY - ry, 6, 1, o.hi);
+}
+function plate(cx, cy, rx) {
+  rx = rx || 25; const ry = Math.max(2, Math.round(rx * 0.28));
+  E(cx + 1, cy + 2, rx + 1, ry, 'table3'); E(cx, cy, rx, ry, 'cel3'); E(cx, cy - 1, rx, ry - 1, 'cel');
+  E(cx, cy, rx - 4, ry, 'celHi', 'cel'); E(cx, cy, rx - 5, ry - 2, 'cel2'); E(cx, cy + 2, Math.round(rx * 0.56), 2, 'cel');
+  R(cx - 8, cy - ry + 1, 10, 1, 'celHi'); R(cx - 18, cy - ry + 2, 8, 1, 'celHi'); R(cx + 10, cy - ry + 2, 8, 1, 'celHi');
+}
+function cup() {
+  E(85, 61, 9, 2, 'table3'); E(84, 60, 9, 2, 'cel2'); E(84, 59, 9, 2, 'cup');
+  R(79, 47, 10, 1, 'cup'); P(79, 48, 'cupSh'); P(88, 48, 'cupSh'); R(80, 48, 8, 1, 'tea'); P(82, 48, 'tea2'); P(85, 48, 'tea2');
+  R(79, 49, 10, 8, 'cup'); R(80, 57, 8, 1, 'cupSh'); R(87, 49, 2, 8, 'cupSh'); R(80, 53, 8, 1, 'blue');
+  [80, 82, 84, 86].forEach(x => P(x, 51, 'blue')); [81, 83, 85, 87].forEach(x => P(x, 52, 'blue'));
+  [[89, 51], [90, 52], [90, 53], [90, 54], [89, 55]].forEach(([x, y]) => P(x, y, 'cupSh'));
+}
+function stalk(x, y0, y1, c) { for (let y = y0; y <= y1; y++) { P(x, y, c); if ((y - y0) % 6 === 0) P(x, y, 'bambooD'); else if ((y - y0) % 6 === 1) P(x, y, 'bambooL'); } }
+
+// 花瓶与四季枝条
+function vase() {
+  E(16, 58, 7, 2, 'table3');
+  [[41, 12, 18, 'cel2'], [42, 13, 17, 'cel'], [43, 13, 17, 'cel'], [44, 13, 17, 'cel'], [45, 12, 18, 'cel'],
+   [46, 11, 19, 'cel'], [47, 11, 19, 'cel'], [48, 11, 19, 'cel'], [49, 11, 19, 'cel'], [50, 11, 19, 'cel'],
+   [51, 11, 19, 'cel'], [52, 11, 19, 'cel'], [53, 11, 19, 'cel'], [54, 12, 18, 'cel'], [55, 12, 18, 'cel'], [56, 12, 18, 'cel3']
+  ].forEach(([y, a, b, c]) => R(a, y, b - a + 1, 1, c));
+  R(18, 46, 2, 8, 'cel2'); R(17, 42, 1, 3, 'cel2'); R(16, 41, 3, 1, 'cel3');
+  R(12, 45, 1, 8, 'celHi'); R(13, 46, 1, 3, 'celHi'); R(13, 43, 1, 1, 'celHi');
+}
+const MAIN = [[15, 40], [16, 38], [17, 37], [18, 35], [19, 34], [20, 32], [21, 31], [22, 29], [23, 28], [24, 26], [25, 25], [26, 23], [27, 22], [28, 20], [29, 19], [30, 17], [31, 16]];
+const B1 = [[21, 31], [22, 30], [24, 30], [25, 29], [27, 29], [28, 28], [30, 28]];
+const B2 = [[24, 26], [23, 24], [23, 22], [22, 20], [22, 18], [21, 16]];
+const B3 = [[28, 20], [29, 21], [30, 21], [31, 22], [32, 23]];
+const TIPS = [[31, 16], [21, 16], [30, 28], [27, 22], [25, 24], [33, 22], [26, 26], [16, 39], [34, 24]];
+function vaseBranch(season) {
+  if (season === 'summer') {
+    for (let y = 41; y >= 14; y--) { P(15, y, 'bamboo'); if ((41 - y) % 6 === 0) P(15, y, 'bambooD'); else if ((41 - y) % 6 === 1) P(15, y, 'bambooL'); }
+    [[16, 34], [17, 33], [14, 27], [13, 26], [16, 20], [17, 19]].forEach(([x, y]) => P(x, y, 'bamboo'));
+    leafC(18, 32, 1, 'bamboo', 'bambooL'); leafC(18, 36, 1, 'bambooL', 'bamboo'); leafC(12, 25, -1, 'bamboo', 'bambooL'); leafC(16, 15, 1, 'bamboo', 'bambooL'); leafC(12, 18, -1, 'bambooL', 'bamboo'); leafC(13, 13, -1, 'bamboo', 'bambooL');
+    return;
+  }
+  pts(MAIN, 'twig'); pts(B1, 'twig'); pts(B2, 'twig'); pts(B3, 'twig');
+  MAIN.filter(([x, y]) => y >= 33).forEach(([x, y]) => P(x + 1, y, 'twig'));
+  if (season === 'spring') {
+    TIPS.forEach(([x, y]) => blossomPink(x, y));
+    [[17, 36, -1], [20, 30, 1], [26, 20, 1], [30, 15, 1], [31, 27, 1], [23, 33, 1]].forEach(([x, y, s]) => leafC(x, y, s, 'leaf', 'leafL'));
+  } else if (season === 'winter') {
+    TIPS.forEach(([x, y]) => blossomPlum(x, y));
+    MAIN.forEach(([x, y]) => { if ((x * 3 + y) % 4 === 0) P(x, y - 1, 'snow'); });
+    B1.forEach(([x, y]) => P(x, y - 1, 'snow'));
+  } else {
+    [[17, 36, -1], [20, 30, 1], [22, 27, -1], [26, 20, 1], [30, 15, 1], [22, 19, -1], [31, 27, 1], [25, 28, -1], [23, 33, 1], [21, 15, 1]].forEach(([x, y, s]) => leafC(x, y, s, 'leaf', 'leafL'));
+    TIPS.forEach(([x, y]) => flower(x, y));
+  }
+}
+function scroll(winter) {
+  R(9, 5, 11, 2, 'frameD'); R(11, 7, 7, 24, 'paper'); R(10, 31, 9, 2, 'frame');
+  ['101 011 110', '010 111 010', '110 011 011', '011 110 010', '101 010 101'].forEach((g, i) => {
+    const y0 = 9 + i * 4; g.split(' ').forEach((row, dy) => { for (let dx = 0; dx < 3; dx++) if (row[dx] === '1') P(13 + dx, y0 + dy, 'ink'); });
+  });
+  R(13, 29, 2, 2, 'red');
+  if (winter) for (let x = 9; x <= 19; x++) if ((x * 5) % 7 < 5) P(x, 5, 'snow');
+}
+function table() {
+  R(0, 40, W, H - 40, 'table'); R(0, 40, W, 1, 'edge'); R(0, 41, W, 1, 'tableL');
+  for (const y of [47, 53, 59, 65, 70]) for (let x = 0; x < W; x++) if (Math.sin(x * 0.37 + y * 1.7) > 0.62) P(x, y, 'table2');
+  for (const y of [50, 56, 62, 68]) for (let x = 0; x < W; x++) if (Math.sin(x * 0.53 + y * 2.3) > 0.75) P(x, y, 'tableL');
+}
+function wall(winter) {
+  R(0, 0, W, H, winter ? 'wallW' : 'wall');
+  for (let y = 22; y < 30; y++) for (let x = 0; x < W; x++) if (((x + y * 3) & 3) === 0) P(x, y, winter ? 'wallW2' : 'wall2');
+  for (let y = 30; y < 40; y++) for (let x = 0; x < W; x++) if ((x + y) & 1) P(x, y, winter ? 'wallW2' : 'wall2');
+}
+// 条目背景：墙、窗、立轴、桌、瓶
+function backdrop(season) {
+  const winter = season === 'winter';
+  wall(winter);
+  const wx = 63, wy = 5, ww = 28, wh = 28;
+  R(wx - 1, wy - 1, ww + 2, wh + 2, 'frameD'); R(wx, wy, ww, wh, 'frame'); R(wx + 2, wy + 2, ww - 4, wh - 4, winter ? 'skyW' : 'sky');
+  for (let y = wy + 2; y <= wy + wh - 3; y++) for (let x = wx + 2; x <= wx + ww - 3; x++) if ((y - wy) / wh > 0.45 && ((x + y) & 1)) P(x, y, winter ? 'skyW2' : 'sky2');
+  if (season === 'spring') {
+    line(66, 31, 86, 11, 'twig'); line(72, 25, 78, 29, 'twig'); line(79, 18, 86, 20, 'twig'); line(70, 27, 64, 22, 'twig');
+    [[67, 30], [73, 24], [77, 28], [80, 17], [85, 19], [86, 11], [70, 22], [65, 21], [83, 15]].forEach(([x, y]) => blossomPink(x, y));
+  } else if (winter) {
+    line(66, 31, 86, 12, 'twig'); line(72, 25, 79, 29, 'twig'); line(79, 18, 86, 21, 'twig');
+    [[68, 29], [74, 23], [80, 16], [84, 19], [86, 12], [75, 28]].forEach(([x, y]) => blossomPlum(x, y));
+    for (let k = 0; k < 26; k++) P(wx + 2 + ((k * 37) % (ww - 4)), wy + 2 + ((k * 53) % (wh - 4)), 'snow');
+    for (let x = wx + 2; x <= wx + ww - 3; x++) { if (((x * 7) % 10) < 8) P(x, wy, 'snow'); if (((x * 3) % 7) < 5) { P(x, 11, 'snow'); P(x, 17, 'snow'); P(x, 24, 'snow'); } }
+  } else {
+    stalk(68, 8, 30, 'bamboo'); stalk(74, 7, 30, 'bamboo'); stalk(82, 8, 30, 'bambooD'); stalk(86, 7, 30, 'bamboo');
+    for (let y = 7; y <= 30; y++) P(73, y, 'bambooL');
+    [[69, 9, -1], [69, 12, 1], [73, 20, -1], [75, 15, 1], [79, 24, -1], [83, 11, 1], [87, 22, -1], [66, 26, 1]].forEach(([x, y, s]) => leafC(x, y, s, 'bamboo', 'bambooL'));
+  }
+  R(wx + 13, wy + 2, 2, wh - 4, 'frame'); R(wx + 2, wy + 13, ww - 4, 2, 'frame'); R(wx + 7, wy + 2, 1, wh - 4, 'frame'); R(wx + 20, wy + 2, 1, wh - 4, 'frame'); R(wx + 2, wy + 7, ww - 4, 1, 'frame'); R(wx + 2, wy + 20, ww - 4, 1, 'frame');
+  if (winter) { for (let x = wx + 2; x <= wx + ww - 3; x++) if (((x * 3) % 7) < 5) { P(x, wy + 13, 'snow'); P(x, wy + 20, 'snow'); } }
+  scroll(winter);
+  table();
+  vase();
+  vaseBranch(season);
+}
+
+// ================= 十二味 =================
+function dessertQingtuan() { bigLeaf(27, 60, 9, 1, 'leaf', 'leafL'); ball(36, 56, 5, 'qt', 'qtHi', 'qtSh', 'qtSh2', true); ball(48, 57, 5, 'qt', 'qtHi', 'qtSh', 'qtSh2', true); ball(59, 55, 5, 'qt', 'qtHi', 'qtSh', 'qtSh2', true); }
+function dessertXianhuabing() {
+  pastry(63, 54, 7, 3, 5, FLB, (cx, t, rx, ry) => { E(cx, t, rx - 2, ry - 1, 'flbSh'); E(cx, t, rx - 3, ry - 1, 'flbHi'); });
+  pastry(44, 52, 12, 5, 6, FLB, (cx, t, rx, ry) => {
+    E(cx, t, rx - 3, ry - 1, 'flbSh'); E(cx, t, rx - 4, ry - 1, 'flbHi');
+    P(cx, t, 'roseW');
+    [[1, 0], [-1, 0], [0, -1], [0, 1], [2, 0], [-2, 0], [1, -1], [-1, -1], [2, 1], [-2, 1], [1, 1], [-1, 1]].forEach(([dx, dy], i) => P(cx + dx, t + dy, i % 3 === 0 ? 'roseD' : 'rose'));
+    [[5, -1], [-5, 1], [6, 1], [-6, -1], [4, 1], [-4, -1]].forEach(([dx, dy]) => P(cx + dx, t + dy, 'rose'));
+  });
+}
+function dessertMeihuagao() {
+  const cx = 46, cy = 50;
+  [[0, -4], [4, -1], [2, 4], [-2, 4], [-4, -1]].forEach(([dx, dy]) => ball(cx + dx, cy + dy, 4, 'mh', 'mhHi', 'mhSh', 'mhDeep'));
+  ball(cx, cy, 3, 'cream', 'cream', 'mhSh', 'mhHi');
+  [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy]) => P(cx + dx, cy + dy, 'bean')); P(cx, cy, 'stamen');
+  P(cx - 1, cy - 4, 'mhDeep'); P(cx + 2, cy + 3, 'mhDeep'); P(cx - 3, cy + 1, 'mhDeep');
+}
+function dessertLvdougao() {
+  block(38, 57, 15, 9, 3, LD, 41, { imprint: (ix, iy) => ring3(ix, iy, 'ldImp', 'ldHi') });
+  block(57, 56, 13, 8, 3, LD, 42, { imprint: (ix, iy) => ring3(ix, iy, 'ldImp', 'ldHi') });
+}
+function dessertBingfen() {
+  bowl(48, 50, 22, 5, 10, { c: 'jelly', hi: 'glass', sh: 'glassD', sh2: 'glassD', liquid: 'jelly', glass: true });
+  E(48, 53, 15, 2, 'syrup'); [[40, 52], [52, 53], [46, 54], [36, 53], [56, 52], [43, 54]].forEach(([x, y]) => P(x, y, 'syrup2'));
+  ball(36, 50, 2, 'goji', 'gojiHi', 'goji', 'goji'); ball(50, 50, 2, 'goji', 'gojiHi', 'goji', 'goji'); ball(58, 51, 2, 'goji', 'gojiHi', 'goji', 'goji');
+  [[42, 49], [44, 51], [56, 49], [46, 50], [39, 51]].forEach(([x, y]) => P(x, y, 'peanut'));
+  [[48, 49], [52, 51]].forEach(([x, y]) => P(x, y, 'mint'));
+  line(60, 44, 65, 53, 'spoon'); P(65, 54, 'spoon'); P(59, 43, 'spoon'); P(59, 44, 'spoon'); P(60, 43, 'spoon'); P(61, 43, 'spoon');
+}
+function dessertMaqigao() {
+  block(38, 57, 14, 9, 4, MQ, 51, { dither: true, speckle: false, flowers: true });
+  block(56, 56, 12, 8, 4, MQ, 52, { dither: true, speckle: false });
+  [[30, 55], [64, 57], [45, 60]].forEach(([x, y]) => P(x, y, 'osm'));
+}
+function dessertGuihuagao() {
+  block(30, 56, 13, 8, 3, CAKE, 11, { flowers: true }); block(63, 56, 12, 7, 3, CAKE, 23, { flowers: true }); block(48, 58, 16, 10, 4, CAKE, 7, { flowers: true });
+  [[33, 58], [37, 59], [58, 60], [66, 57], [44, 60], [30, 54]].forEach(([x, y]) => { P(x, y, 'osm'); if ((x + y) & 1) P(x + 1, y, 'osm2'); });
+}
+function dessertYuebing() {
+  pastry(44, 52, 13, 5, 7, YB, (cx, t, rx, ry) => {
+    E(cx, t, rx - 2, ry - 1, 'ybPat'); E(cx, t, rx - 3, ry - 1, 'yb');
+    [[0, 0], [3, 0], [-3, 0], [0, -1], [0, 1], [3, -1], [-3, -1], [3, 1], [-3, 1], [6, 0], [-6, 0], [4, 1], [-4, 1], [4, -1], [-4, -1]].forEach(([dx, dy]) => P(cx + dx, t + dy, 'ybPat'));
+  });
+  cutPiece(63, 58, 9, 7, 3, 'yb', 'ybHi', 'ybSh', 'lotus', 'yolk');
+}
+function dessertHuangsu() {
+  pastry(44, 52, 12, 5, 7, YHS, (cx, t, rx, ry) => {
+    E(cx, t, rx - 2, ry - 1, 'yhsSh'); E(cx, t, rx - 3, ry - 1, 'yhs'); E(cx, t, rx - 5, ry - 2, 'yhsSh'); E(cx, t, rx - 6, ry - 2, 'yhs');
+    R(cx - 1, t - 1, 3, 3, 'red'); P(cx, t, 'yhsHi');
+  });
+  cutPiece(62, 58, 9, 7, 3, 'yhs', 'yhsHi', 'yhsSh', 'paste', 'yolk');
+}
+function dessertTangyuan() {
+  bowl(48, 51, 20, 4, 9, { c: 'cup', hi: 'cupHi', sh: 'cupSh', sh2: 'cupSh', liquid: 'broth', band: 'blue' });
+  ball(38, 50, 4, 'ball', 'ballHi', 'ballSh', 'ballSh2', true); ball(50, 51, 4, 'ball', 'ballHi', 'ballSh', 'ballSh2', true); ball(58, 49, 3, 'ball', 'ballHi', 'ballSh', 'ballSh2', true); ball(44, 49, 3, 'ball', 'ballHi', 'ballSh', 'ballSh2', true);
+  [[33, 52], [55, 53], [48, 54], [61, 50]].forEach(([x, y]) => P(x, y, 'osm'));
+}
+function roll(x0, y0, w, h) {
+  R(x0, y0, w, h, 'sf');
+  for (let y = y0 + 1; y < y0 + h - 1; y++) for (let x = x0 + 1; x < x0 + w; x++) { if (((x * 3 + y * 7) & 7) === 0) P(x, y, 'sfHi'); else if (((x * 5 + y) & 15) === 0) P(x, y, 'sfSh'); }
+  R(x0, y0, w, 1, 'sfHi'); R(x0, y0 + h - 1, w, 1, 'sfSh2'); R(x0, y0, 1, h, 'sfHi');
+  const ex = x0 + w, ey = y0 + (h >> 1), ry = h >> 1;
+  E(ex, ey, 4, ry, 'sf'); E(ex, ey, 2, Math.max(1, ry - 1), 'bean'); E(ex, ey, 1, Math.max(1, ry - 3), 'sf'); P(ex, ey, 'bean');
+  P(ex + 4, ey, 'sfSh2'); P(ex, ey + ry, 'sfSh2'); P(ex, ey - ry, 'sfSh');
+}
+function dessertLvdagun() { roll(30, 48, 20, 8); roll(50, 50, 14, 7); roll(36, 55, 22, 8); [[30, 57], [62, 58], [44, 60]].forEach(([x, y]) => P(x, y, 'sf')); }
+function dessertTanghulu() {
+  line(30, 62, 65, 47, 'stickD'); line(29, 62, 64, 47, 'stick');
+  [[34, 59], [40, 57], [46, 54], [52, 52], [58, 50]].forEach(([x, y]) => { ball(x, y, 4, 'haw', 'hawHi', 'hawSh', 'hawSh2', true); P(x - 1, y - 2, 'hawHi'); P(x, y - 2, 'hawHi'); P(x - 2, y - 1, 'hawHi'); });
+  line(61, 49, 64, 47, 'stick'); line(29, 62, 31, 61, 'stick');
+}
+
+// ================= 动态：茶烟与花瓣 =================
+const CUP_STEAM = [[82, 48], [84, 48], [86, 48]];
+const SOURCES = {
+  spring: [{ tips: TIPS, colors: ['pink', 'pinkW', 'pinkD'], rate: 45, max: 6 }],
+  summer: [{ tips: [[16, 30], [14, 20], [17, 15]], colors: ['leafL', 'leaf'], rate: 150, max: 2 }],
+  autumn: [{ tips: TIPS, colors: ['osm', 'osm2'], rate: 40, max: 6 }],
+  winter: [{ snow: true, x0: 0, x1: 95, colors: ['snow', 'snowSh'], rate: 5, max: 30 }, { tips: TIPS.slice(0, 4), colors: ['plum', 'plumD'], rate: 220, max: 2 }],
+};
+function entry(season, steam, withPlate, dessert) {
+  return () => { backdrop(season); if (withPlate) plate(48, 56); dessert(); cup(); return { steam: steam ? CUP_STEAM : null, sources: SOURCES[season] }; };
+}
+// 封面长卷：窗外四季，桌上一桌甜点
+function buildHero() {
+  wall(false);
+  const wx = 6, wy = 5, ww = 148, wh = 28;
+  R(wx - 1, wy - 1, ww + 2, wh + 2, 'frameD'); R(wx, wy, ww, wh, 'frame');
+  const gx0 = wx + 2, gx1 = wx + ww - 3;
+  R(gx0, wy + 2, gx1 - gx0 + 1, wh - 4, 'sky'); R(118, wy + 2, gx1 - 118 + 1, wh - 4, 'skyW');
+  for (let y = wy + 2; y <= wy + wh - 3; y++) for (let x = gx0; x <= gx1; x++) if ((y - wy) / wh > 0.45 && ((x + y) & 1)) P(x, y, x >= 118 ? 'skyW2' : 'sky2');
+  // 春：杏枝
+  line(10, 30, 36, 9, 'twig'); line(18, 24, 26, 27, 'twig'); line(24, 17, 30, 20, 'twig'); line(28, 13, 20, 11, 'twig');
+  [[11, 29], [17, 25], [21, 23], [25, 26], [29, 19], [31, 20], [35, 10], [27, 12], [22, 11], [38, 9]].forEach(([x, y]) => blossomPink(x, y));
+  // 夏：竹
+  stalk(50, 8, 30, 'bamboo'); stalk(58, 7, 30, 'bambooD'); stalk(66, 8, 30, 'bamboo'); stalk(73, 7, 30, 'bamboo');
+  for (let y = 7; y <= 30; y++) P(57, y, 'bambooL');
+  [[51, 12, 1], [47, 20, -1], [61, 16, 1], [69, 24, -1], [75, 12, 1], [52, 27, -1]].forEach(([x, y, s]) => leafC(x, y, s, 'bamboo', 'bambooL'));
+  // 秋：竹与桂
+  stalk(86, 8, 30, 'bamboo'); stalk(94, 7, 30, 'bamboo'); stalk(101, 8, 30, 'bambooD');
+  for (let y = 7; y <= 30; y++) P(93, y, 'bambooL');
+  [[88, 14, 1], [84, 22, -1], [98, 18, 1], [105, 25, -1]].forEach(([x, y, s]) => leafC(x, y, s, 'bamboo', 'bambooL'));
+  [[100, 14], [108, 18], [112, 10], [103, 22], [109, 26], [97, 28]].forEach(([x, y]) => flower(x, y));
+  // 冬：雪与梅
+  for (let k = 0; k < 40; k++) P(118 + ((k * 37) % 34), wy + 2 + ((k * 53) % (wh - 4)), 'snow');
+  line(122, 31, 150, 10, 'twig'); line(132, 24, 140, 28, 'twig'); line(140, 17, 148, 19, 'twig'); line(128, 28, 124, 22, 'twig');
+  [[124, 30], [131, 23], [135, 27], [141, 16], [146, 18], [149, 11], [126, 21]].forEach(([x, y]) => blossomPlum(x, y));
+  for (let x = 118; x <= gx1; x++) if (((x * 7) % 10) < 8) P(x, wy, 'snow');
+  // 窗棂
+  [42, 79, 116].forEach(x => R(x, wy + 2, 2, wh - 4, 'frame'));
+  R(gx0, 12, gx1 - gx0 + 1, 1, 'frame'); R(gx0, 18, gx1 - gx0 + 1, 2, 'frame'); R(gx0, 25, gx1 - gx0 + 1, 1, 'frame');
+  [25, 61, 98, 134].forEach(x => R(x, wy + 2, 1, wh - 4, 'frame'));
+  for (let x = 118; x <= gx1; x++) if (((x * 3) % 7) < 5) { P(x, 11, 'snow'); P(x, 17, 'snow'); P(x, 24, 'snow'); }
+  table();
+  [22, 62, 102, 142].forEach(cx => plate(cx, 56, 15));
+  bigLeaf(13, 60, 8, 1, 'leaf', 'leafL'); ball(19, 55, 5, 'qt', 'qtHi', 'qtSh', 'qtSh2', true); ball(27, 56, 4, 'qt', 'qtHi', 'qtSh', 'qtSh2', true);
+  block(62, 57, 11, 7, 3, LD, 43, { imprint: (ix, iy) => ring3(ix, iy, 'ldImp', 'ldHi') });
+  pastry(102, 52, 9, 4, 6, YB, (cx, t, rx, ry) => { E(cx, t, rx - 2, ry - 1, 'ybPat'); E(cx, t, rx - 3, ry - 1, 'yb'); [[0, 0], [3, 0], [-3, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => P(cx + dx, t + dy, 'ybPat')); });
+  bowl(142, 52, 12, 3, 7, { c: 'cup', hi: 'cupHi', sh: 'cupSh', sh2: 'cupSh', liquid: 'broth', band: 'blue' });
+  ball(138, 51, 3, 'ball', 'ballHi', 'ballSh', 'ballSh2', true); ball(146, 50, 3, 'ball', 'ballHi', 'ballSh', 'ballSh2', true); ball(142, 52, 3, 'ball', 'ballHi', 'ballSh', 'ballSh2', true);
+  return {
+    steam: null,
+    sources: [
+      { x0: 8, x1: 41, tips: [[38, 9], [30, 14], [22, 22]], colors: ['pink', 'pinkW', 'pinkD'], rate: 50, max: 4 },
+      { x0: 44, x1: 78, tips: [[58, 12], [66, 20], [73, 16]], colors: ['leafL', 'bambooL'], rate: 120, max: 2 },
+      { x0: 81, x1: 115, tips: [[100, 14], [108, 18], [112, 10]], colors: ['osm', 'osm2'], rate: 50, max: 4 },
+      { x0: 118, x1: 151, snow: true, colors: ['snow', 'snowSh'], rate: 6, max: 30 },
+    ],
+  };
+}
+const SCENES = {
+  hero: { w: 160, h: 72, build: buildHero },
+  qingtuan: { build: entry('spring', true, true, dessertQingtuan) },
+  xianhuabing: { build: entry('spring', true, true, dessertXianhuabing) },
+  meihuagao: { build: entry('spring', true, true, dessertMeihuagao) },
+  lvdougao: { build: entry('summer', true, true, dessertLvdougao) },
+  bingfen: { build: entry('summer', false, false, dessertBingfen) },
+  maqigao: { build: entry('summer', true, true, dessertMaqigao) },
+  guihuagao: { build: entry('autumn', true, true, dessertGuihuagao) },
+  yuebing: { build: entry('autumn', true, true, dessertYuebing) },
+  huangsu: { build: entry('autumn', true, true, dessertHuangsu) },
+  tangyuan: { build: entry('winter', true, false, dessertTangyuan) },
+  lvdagun: { build: entry('winter', true, true, dessertLvdagun) },
+  tanghulu: { build: entry('winter', true, true, dessertTanghulu) },
+};
+function makeScene(id) {
+  const def = SCENES[id], w = def.w || 96, h = def.h || 72, ow = W, oh = H;
+  W = w; H = h; cur = new Uint8Array(w * h); const base = cur; const meta = def.build(); W = ow; H = oh;
+  return { id, w, h, base, buf: new Uint8Array(w * h), meta };
+}
+function spawn(inst, s) {
+  let x, y, vx, vy;
+  if (s.snow) { x = s.x0 + Math.random() * (s.x1 - s.x0); y = -3 + Math.random() * 2; vx = (Math.random() - 0.5) * 0.1; vy = 0.18 + Math.random() * 0.14; }
+  else { const [tx, ty] = s.tips[Math.floor(Math.random() * s.tips.length)]; x = tx + (Math.random() - 0.5) * 3; y = ty + Math.random() * 2; vx = 0.04 + Math.random() * 0.1; vy = 0.1 + Math.random() * 0.08; }
+  const ci = Math.floor(Math.random() * s.colors.length);
+  inst.petals.push({ x, y, vx, vy, g: 0, ph: Math.random() * 100, life: 320, big: Math.random() < 0.45, c1: s.colors[ci], c2: s.colors[(ci + 1) % s.colors.length], src: s });
+}
+function burst(inst, gx, gy) {
+  const srcs = (inst.scene.meta && inst.scene.meta.sources) || [];
+  const s = srcs.find(x => !x.snow) || { colors: ['osm', 'osm2'] };
+  for (let k = 0; k < 20; k++) { const ci = Math.floor(Math.random() * s.colors.length); inst.petals.push({ x: gx, y: gy, vx: (Math.random() - 0.5) * 2.6, vy: -(0.1 + Math.random() * 1.0), g: 0.04, ph: Math.random() * 100, life: 240, big: Math.random() < 0.5, c1: s.colors[ci], c2: s.colors[(ci + 1) % s.colors.length], src: null }); }
+}
+function updatePetals(inst, frame) {
+  const srcs = (inst.scene.meta && inst.scene.meta.sources) || [];
+  for (const s of srcs) if (frame % s.rate === 0 && inst.petals.filter(p => p.src === s).length < s.max) spawn(inst, s);
+  for (let i = inst.petals.length - 1; i >= 0; i--) {
+    const p = inst.petals[i];
+    p.vy += p.g; if (p.g) p.vx *= 0.985; if (p.vy > 0.6) p.vy = 0.6;
+    p.x += p.vx + (p.g ? 0 : Math.sin((frame + p.ph) * 0.07) * 0.12); p.y += p.vy; p.life--;
+    if (p.y > 38.6 || p.life <= 0 || p.x < -1 || p.x > inst.scene.w) inst.petals.splice(i, 1);
+  }
+}
+function drawDynamic(scene, frame, petals) {
+  cur = scene.buf; const m = scene.meta || {};
+  if (m.steam) for (let e = 0; e < m.steam.length; e++) { const [sx, sy] = m.steam[e]; for (let k = 0; k < 2; k++) {
+    const t = (frame + e * 37 + k * 83) % 170; if (t > 140) continue;
+    const y = sy - 1 - t * 0.13, x = sx + Math.sin(t * 0.09 + e * 1.3 + k * 2) * 1.6 + Math.sin(t * 0.023 + k) * 0.8;
+    const xi = Math.round(x), yi = Math.round(y);
+    P(xi, yi, t < 45 ? 'steam' : 'steam2'); if (t < 50 && ((e + k) & 1)) P(xi + 1, yi, 'steam2');
+  } }
+  for (const p of petals) { const xi = Math.round(p.x), yi = Math.round(p.y); P(xi, yi, p.c1); if (p.big) P(xi + 1, yi, p.c2); }
+}
+function renderScene(scene, frame, petals) {
+  const ow = W, oh = H; W = scene.w; H = scene.h;
+  scene.buf.set(scene.base); drawDynamic(scene, frame, petals || []);
+  W = ow; H = oh; return scene.buf;
+}
+/*SCENE-END*/
+
+// ================= 页面装配 =================
+const S_ART = 8, S_THUMB = 2, animated = [];
+function paint(canvas, scene, scale, animate) {
+  canvas.width = scene.w * scale; canvas.height = scene.h * scale;
+  const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  const small = document.createElement('canvas'); small.width = scene.w; small.height = scene.h;
+  const sctx = small.getContext('2d'); const img = sctx.createImageData(scene.w, scene.h);
+  const inst = { canvas, ctx, small, sctx, img, scene, scale, petals: [], frame: 0, visible: true };
+  paintNow(inst, 0);
+  if (animate) animated.push(inst);
+  return inst;
+}
+function paintNow(inst, frame) {
+  const buf = renderScene(inst.scene, frame, inst.petals), d = inst.img.data;
+  for (let i = 0; i < buf.length; i++) { const c = RGB[buf[i]], o = i * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; }
+  inst.sctx.putImageData(inst.img, 0, 0);
+  inst.ctx.drawImage(inst.small, 0, 0, inst.canvas.width, inst.canvas.height);
+}
+document.querySelectorAll('canvas.thumb[data-scene]').forEach(c => paint(c, makeScene(c.dataset.scene), S_THUMB, false));
+document.querySelectorAll('canvas.art[data-scene]').forEach(c => {
+  const inst = paint(c, makeScene(c.dataset.scene), S_ART, true);
+  c.addEventListener('click', e => { const r = c.getBoundingClientRect(); burst(inst, (e.clientX - r.left) / r.width * inst.scene.w, (e.clientY - r.top) / r.height * inst.scene.h); });
+});
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(en => { const inst = animated.find(i => i.canvas === en.target); if (inst) inst.visible = en.isIntersecting; }), { rootMargin: '120px' });
+  animated.forEach(i => io.observe(i.canvas));
+}
+let last = 0;
+function loop(now) {
+  if (now - last >= 33) { last = now; for (const inst of animated) if (inst.visible) { inst.frame++; updatePetals(inst, inst.frame); paintNow(inst, inst.frame); } }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// 页签
+document.querySelectorAll('.tabs').forEach(tabs => {
+  const entryEl = tabs.closest('.entry');
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('.tab'); if (!b) return;
+    tabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === b));
+    entryEl.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === b.dataset.tab));
+  });
+});
+
+// 附录名录
+const CATALOG = [
+  ['桂花糕', '糕类', '江南', '糯米粉、粘米粉蒸制，淋糖桂花，清甜软糯', 'guihuagao'],
+  ['绿豆糕', '糕类', '北京/苏州/广东', '去皮绿豆压制，京式松散、苏式油润，端午消暑', 'lvdougao'],
+  ['红豆糕', '糕类', '江南', '赤豆泥与米粉蒸制，豆香浓郁'],
+  ['豌豆黄', '糕类', '北京', '白豌豆去皮熬冻，宫廷细点，清凉细腻'],
+  ['芸豆卷', '糕类', '北京', '白芸豆卷豆沙，洁白松软，宫廷小吃'],
+  ['定胜糕', '糕类', '杭州', '粉红色米糕，形似银锭，寓意"定胜"'],
+  ['条头糕', '糕类', '上海/苏州', '糯米粉裹豆沙搓成长条，软糯香甜'],
+  ['白糖糕', '糕类', '广东', '米浆发酵蒸制，白色带蜂孔，微甜有米香'],
+  ['水塔糕', '糕类', '宁波', '米浆发酵蒸糕，孔洞如蜂巢，松软微甜'],
+  ['松糕', '糕类', '江南', '粳米粉、糯米粉混蒸，松散带粒，温州有矮人松糕'],
+  ['重阳糕', '糕类', '各地', '九月初九登高吃的米糕，上插小旗'],
+  ['水磨年糕', '糕类', '宁波', '水磨糯米制成，炒、煮、烤皆宜，寓意"年年高"'],
+  ['崇明糕', '糕类', '上海崇明', '松软厚实的糯米糕，加红枣、果料'],
+  ['桂花糖年糕', '糕类', '苏州', '糯米年糕片加糖桂花炒，香甜软韧'],
+  ['红糖发糕', '糕类', '南方', '面糊发酵蒸制，松软带红糖香'],
+  ['马蹄糕', '糕类', '广东', '马蹄粉蒸制，半透明茶黄，爽脆弹牙', 'maqigao'],
+  ['钵仔糕', '糕类', '广东', '粘米粉、糖放入小瓦钵蒸，红豆或红枣味'],
+  ['椰汁千层糕', '糕类', '广东/港式', '椰浆与木薯粉层层蒸成，Q 弹分明'],
+  ['云片糕', '糕类', '江苏如皋/潮州', '薄如纸片的白色糕片，入口即化'],
+  ['桃片糕', '糕类', '四川', '核桃仁糯米粉压制，片薄带核香'],
+  ['茯苓饼', '糕类', '北京', '薄如纸的饼皮夹蜂蜜茯苓馅，宫廷风味'],
+  ['八珍糕', '糕类', '绍兴', '八种药食同源材料入糕，健脾养胃'],
+  ['芡实糕', '糕类', '苏州', '鸡头米磨粉制糕，微香带嚼劲'],
+  ['甑糕', '糕类', '西安', '糯米与红枣分层蒸制，枣泥渗入米中，软糯甜香'],
+  ['镜糕', '糕类', '西安', '小圆镜状米糕，蒸后蘸玫瑰酱、果酱'],
+  ['凉糕', '糕类', '四川/陕西', '糯米蒸后凉食，蘸红糖汁'],
+  ['糕干', '糕类', '天津', '米粉压制的干糕，可冲泡成糊'],
+  ['切糕', '糕类', '新疆', '又称玛仁糖，核桃、玉米饴压实，极甜实'],
+  ['花生糕', '糕类', '河南', '花生粉压制的酥散糕点，入口即化'],
+  ['甜醅子', '糕类', '兰州', '燕麦或青稞发酵的甜醅，酸甜带酒香'],
+  ['蜜三刀', '糕类', '山东/北京', '三刀一炸，浆甜绵软，表面沾满糖浆'],
+  ['沙琪玛', '糕类', '北京', '满族"糖缠"，鸡蛋面条炸后糖浆粘合，松软甜香'],
+  ['芙蓉糕', '糕类', '北京', '沙琪玛的外层裹糖粉，色白酥松'],
+  ['小窝头', '糕类', '北京', '玉米、黄豆面做的小窝头，宫廷"粗粮细做"'],
+  ['老式鸡蛋糕', '糕类', '全国', '槽子糕，鸡蛋面粉烤制，松软怀旧'],
+  ['梨膏糖', '糕类', '上海', '梨汁与糖熬制，润喉止咳的传统糖块'],
+  ['广式月饼', '酥点', '广东', '转化糖浆皮，莲蓉蛋黄经典，回油后油亮', 'yuebing'],
+  ['苏式月饼', '酥点', '苏州', '酥皮层叠，鲜肉、五仁、椒盐为主'],
+  ['京式月饼', '酥点', '北京', '自来红、自来白为代表，硬皮糖馅'],
+  ['潮式朥饼', '酥点', '潮州', '猪油酥皮，乌豆沙、老香黄等馅'],
+  ['云腿月饼', '酥点', '云南', '宣威火腿与蜂蜜入馅，咸甜'],
+  ['冰皮月饼', '酥点', '香港', '免烤冰皮，清爽低油，冷藏食用'],
+  ['流心奶黄月饼', '酥点', '香港', '奶黄馅加热流心，近年中秋爆款'],
+  ['蛋黄酥', '酥点', '台湾/苏州', '酥皮红豆沙包咸蛋黄，层层分明', 'huangsu'],
+  ['老婆饼', '酥点', '广东', '酥皮包冬瓜蓉馅，薄脆香甜'],
+  ['老公饼', '酥点', '广东', '老婆饼的"咸版"，蒜蓉、南乳、椒盐馅'],
+  ['太阳饼', '酥点', '台湾台中', '酥皮麦芽糖馅，皮薄酥层多'],
+  ['绿豆椪', '酥点', '台湾', '酥皮绿豆沙馅，中秋必吃'],
+  ['凤梨酥', '酥点', '台湾', '酥皮凤梨馅，方块状，伴手礼首选'],
+  ['牛舌饼', '酥点', '台湾/北京', '长条酥饼，椒盐或麦芽糖馅'],
+  ['菊花酥', '酥点', '全国', '酥皮切瓣翻成菊花形，豆沙或枣泥馅'],
+  ['荷花酥', '酥点', '全国', '酥皮炸开如荷花，层次分明'],
+  ['梅花酥', '酥点', '全国', '酥皮捏成梅花形，常见于宴席点心'],
+  ['海棠酥', '酥点', '全国', '酥皮海棠花形，甜酥馅'],
+  ['榴莲酥', '酥点', '广东', '酥皮榴莲果肉馅，港式茶点'],
+  ['杏仁酥/桃酥', '酥点', '江西/全国', '油酥面团烤制，酥松掉渣'],
+  ['核桃酥', '酥点', '全国', '桃酥的核桃版本，带果仁碎'],
+  ['龙须酥', '酥点', '全国', '麦芽糖拉丝裹粉，入口即化，绵密'],
+  ['酥糖', '酥点', '潮州/常熟', '麦芽糖拉丝成酥，夹花生芝麻'],
+  ['蛋卷', '酥点', '广东/香港', '鸡蛋面粉卷成的酥脆薄卷'],
+  ['十八街麻花', '酥点', '天津', '炸麻花夹什锦馅，酥脆香甜'],
+  ['糖耳朵', '酥点', '北京', '又名蜜麻花，形似耳朵，过蜜糖浆'],
+  ['鸡仔饼', '酥点', '广东', '南乳、蒜蓉、冰肉，咸甜酥脆'],
+  ['盲公饼', '酥点', '佛山', '糯米、花生、芝麻烤制，酥化甘香'],
+  ['鲜花饼', '酥点', '云南', '玫瑰花瓣入馅的酥皮饼，云南伴手礼', 'xianhuabing'],
+  ['船点', '酥点', '苏州', '苏州船点，米粉染色捏成花果形状'],
+  ['梅花糕', '酥点', '南京/苏州', '梅花模蒸的小吃，豆沙芯、红绿丝', 'meihuagao'],
+  ['海棠糕', '酥点', '南京/苏州', '梅花糕的"姊妹"，海棠花形模具'],
+  ['自来红/自来白', '酥点', '北京', '京式月饼，红皮或白皮，冰糖青红丝馅'],
+  ['翻毛月饼', '酥点', '北京', '京式酥皮月饼，皮薄如纸，翻起白毛'],
+  ['京八件', '酥点', '北京', '八种京式馅酥点，枣泥、豆沙、玫瑰等'],
+  ['宁波汤圆', '糯米团', '宁波', '水磨糯米皮黑洋酥馅，冬至元宵团圆', 'tangyuan'],
+  ['元宵', '糯米团', '北方', '馅块滚糯米粉而成，煮后汤浓'],
+  ['青团', '糯米团', '江南', '艾草汁糯米皮包豆沙，清明必吃', 'qingtuan'],
+  ['麻团/煎堆', '糯米团', '广东/全国', '芝麻糯米球油炸，空心酥脆'],
+  ['糯米糍', '糯米团', '广东/闽南', '糯米皮裹馅，滚椰丝或花生粉'],
+  ['雪媚娘', '糯米团', '新式', '糯米冰皮裹奶油水果，冷藏'],
+  ['麻薯', '糯米团', '闽南/台湾', '糯米团子，裹花生粉或包馅'],
+  ['芋圆', '糯米团', '台湾', '芋头与木薯粉搓成小圆，配糖水'],
+  ['艾窝窝', '糯米团', '北京', '糯米团裹芝麻、桃仁等馅，宫廷小吃'],
+  ['驴打滚', '糯米团', '北京', '糯米卷豆沙滚黄豆面，春节庙会小吃', 'lvdagun'],
+  ['糖不甩', '糯米团', '广东', '糯米团淋糖浆、撒花生碎，顺德'],
+  ['叶儿粑', '糯米团', '四川', '粽叶包裹的糯米团，甜咸皆有'],
+  ['红糖糍粑', '糯米团', '四川/湖南', '糍粑煎软淋红糖汁，外脆内糯'],
+  ['姊妹团子', '糯米团', '长沙', '一甜一咸的糯米团子，糖馅带椒盐'],
+  ['双酿团', '糯米团', '上海', '糯米团裹豆沙与芝麻双层馅'],
+  ['擂沙圆', '糯米团', '上海', '糯米圆子在豆粉中滚过，乔家栅名点'],
+  ['八宝饭', '糯米团', '江南', '糯米饭加豆沙、果料，年夜饭压轴'],
+  ['蜜汁糯米藕', '糯米团', '江南', '糯米灌藕切片淋糖桂花'],
+  ['甜粽', '糯米团', '全国', '豆沙粽、蜜枣粽、碱水粽蘸糖'],
+  ['耳朵眼炸糕', '糯米团', '天津', '糯米面豆沙馅油炸，外酥内软'],
+  ['糖糕', '糯米团', '北方', '烫面油炸，空心的糖糕'],
+  ['糖油果子', '糯米团', '成都', '糯米球红糖油炸，裹芝麻'],
+  ['三大炮', '糯米团', '成都', '糯米团甩出三声"炮"，裹黄豆粉红糖'],
+  ['糖油粑粑', '糯米团', '长沙', '糯米饼糖油煎制，软糯甜香'],
+  ['甜烧白', '糯米团', '四川', '糯米夹豆沙扣蒸，甜咸交融'],
+  ['双皮奶', '糖水羹糊', '顺德', '牛奶两次结皮，嫩滑奶香'],
+  ['姜撞奶', '糖水羹糊', '顺德/番禺', '姜汁"撞"热奶凝成，暖胃微辣'],
+  ['杨枝甘露', '糖水羹糊', '香港', '芒果、柚子、西米、椰浆的冰甜'],
+  ['芒果西米露', '糖水羹糊', '港式', '芒果与西米、椰浆，清爽'],
+  ['陈皮红豆沙', '糖水羹糊', '广东', '红豆煮至起沙，陈皮提香'],
+  ['海带绿豆沙', '糖水羹糊', '广东', '绿豆海带同煮，消暑'],
+  ['绿豆汤', '糖水羹糊', '全国', '绿豆煮汤，夏日解暑'],
+  ['芝麻糊', '糖水羹糊', '广东/全国', '黑芝麻米浆煮糊，乌黑香滑'],
+  ['杏仁茶', '糖水羹糊', '北京/河南', '杏仁磨浆煮糊，清香'],
+  ['花生糊', '糖水羹糊', '广东', '花生磨浆煮糊，香浓'],
+  ['核桃糊', '糖水羹糊', '广东', '核桃磨浆煮糊，香滑'],
+  ['银耳莲子羹', '糖水羹糊', '全国', '银耳、莲子、冰糖炖至软糯'],
+  ['百合莲子羹', '糖水羹糊', '江南', '百合与莲子同炖，清甜润肺'],
+  ['冰糖炖雪梨', '糖水羹糊', '全国', '雪梨蒸炖，润肺止咳'],
+  ['木瓜炖雪耳', '糖水羹糊', '广东', '木瓜与银耳，清甜润燥'],
+  ['番薯糖水', '糖水羹糊', '广东', '番薯与姜片、红糖同煮'],
+  ['栗子糖水', '糖水羹糊', '广东', '栗子炖至粉糯，清甜'],
+  ['香芋糖水', '糖水羹糊', '广东', '芋头与西米、椰浆'],
+  ['椰汁西米露', '糖水羹糊', '港式', '西米与椰浆，清甜滑溜'],
+  ['喳咋', '糖水羹糊', '香港', '多种豆类与西米、椰浆同煮'],
+  ['龟苓膏', '糖水羹糊', '梧州', '龟板、土茯苓熬制，微苦配蜂蜜'],
+  ['烧仙草', '糖水羹糊', '闽台', '仙草冻加蜜或豆类，夏季消暑'],
+  ['冰粉', '糖水羹糊', '四川', '假酸浆籽搓制，红糖花生，夏日必吃', 'bingfen'],
+  ['豆腐花', '糖水羹糊', '全国', '豆腐脑甜食，加糖水或姜汁'],
+  ['杏仁豆腐', '糖水羹糊', '北京', '杏仁浆凝成豆腐状，清甜爽滑'],
+  ['西瓜酪', '糖水羹糊', '北京', '西瓜汁凝成的宫廷冷食'],
+  ['老北京奶酪', '糖水羹糊', '北京', '牛奶米酒烤制的宫廷奶酪'],
+  ['桂花糖芋苗', '糖水羹糊', '南京', '芋苗红糖桂花煮，南京秋冬甜品'],
+  ['酒酿圆子', '糖水羹糊', '江南', '醪糟煮小圆子，桂花点缀'],
+  ['牛奶鸡蛋醪糟', '糖水羹糊', '兰州', '牛奶、鸡蛋、醪糟同煮，暖身'],
+  ['灰豆子', '糖水羹糊', '兰州', '麻豆与红枣煮成的甜汤'],
+  ['四果汤', '糖水羹糊', '泉州', '石花膏、红豆、仙草、芋圆等配蜂蜜'],
+  ['腊八粥', '糖水羹糊', '全国', '腊月初八的八种谷物果料粥'],
+  ['冰糖湘莲', '糖水羹糊', '湖南', '湘莲冰糖炖煮，粉糯清甜'],
+  ['蜜汁火方', '糖水羹糊', '苏州', '火腿方肉蜜汁，甜咸交融的苏帮甜菜'],
+  ['冰糖葫芦', '街头节令', '北京', '山楂裹冰糖壳，冬天街头酸甜', 'tanghulu'],
+  ['糖画', '街头节令', '四川/全国', '糖浆画成生肖、花鸟，街头手艺'],
+  ['糖瓜', '街头节令', '北方', '小年祭灶的麦芽糖瓜，粘甜'],
+  ['拔丝地瓜', '街头节令', '山东', '糖丝拔地瓜或苹果，鲁菜甜菜'],
+  ['拔丝山药', '街头节令', '山东', '拔丝的山药版本，外脆内粉'],
+  ['冰糖燕窝', '街头节令', '宴席', '冰糖炖官燕，宴席甜品'],
+  ['酸梅汤', '街头节令', '北京', '乌梅、山楂、桂花熬制，夏日消暑'],
+  ['蛋烘糕', '街头节令', '成都', '铜锅烘制的小饼，甜咸皆可'],
+  ['芒果班戟', '港台新式', '香港', '薄饼皮包芒果与奶油'],
+  ['榴莲班戟', '港台新式', '香港', '榴莲版班戟，浓郁'],
+  ['蛋白炖鲜奶', '港台新式', '香港/顺德', '蛋清炖奶，嫩滑清甜'],
+  ['芝麻卷', '港台新式', '香港', '黑芝麻米浆蒸卷，黑亮 Q 弹'],
+];
+const tbody = document.getElementById('catalog-body');
+CATALOG.forEach(([name, cat, region, desc, fid]) => {
+  const tr = document.createElement('tr'); tr.dataset.cat = cat;
+  tr.innerHTML = `<td>${name}${fid ? `<a href="#s-${fid}">像素 ↗</a>` : ''}</td><td>${cat}</td><td>${region}</td><td>${desc}</td>`;
+  tbody.appendChild(tr);
+});
+const countEl = document.getElementById('cat-count');
+function showCount(n) { countEl.textContent = `共 ${n} 种`; }
+showCount(CATALOG.length);
+document.getElementById('filters').addEventListener('click', e => {
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === chip));
+  const cat = chip.dataset.cat; let n = 0;
+  tbody.querySelectorAll('tr').forEach(tr => { const show = cat === '全部' || tr.dataset.cat === cat; tr.classList.toggle('hide', !show); if (show) n++; });
+  showCount(n);
+});
+</script>
+</body>
+</html>
