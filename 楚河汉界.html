@@ -1,0 +1,4328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>楚河汉界 · 2.5D 中国象棋人机对弈</title>
+  <meta name="description" content="楚河汉界：一款有 2.5D 立体棋子、落子与吃子动效的中国象棋人机对弈页面。四档电脑棋力，可执红或执黑，支持悔棋与支招。">
+  <meta name="author" content="李梧歌">
+  <meta name="theme-color" content="#0c120e">
+  <meta property="og:title" content="楚河汉界 · 2.5D 中国象棋人机对弈">
+  <meta property="og:description" content="一方楸枰，四档棋力。看立体棋子起落、吃子飞旋，与电脑从容过招。">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg-deep: #080d0a;
+      --bg: #0c130f;
+      --panel: #141d17;
+      --cream: #f4e9d5;
+      --cream-2: #d7c8ae;
+      --cream-3: #b8a98f;
+      --muted: #938a78;
+      --dim: rgba(211, 194, 163, 0.52);
+      --gold: #d7a85c;
+      --gold-bright: #f2cc87;
+      --gold-pale: #f8e1b4;
+      --gold-deep: #9a682d;
+      --cinnabar: #c94a2f;
+      --cinnabar-bright: #ea6a4a;
+      --jade: #8bbba4;
+      --line: rgba(233, 207, 164, 0.14);
+      --line-strong: rgba(233, 207, 164, 0.26);
+      --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+      --kai: "Kaiti SC", "STKaiti", "KaiTi", "KaiTi_GB2312", "FangSong", var(--serif);
+      --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+      --latin: "Bodoni 72", "Didot", "Georgia", "Times New Roman", serif;
+      --ease-out: cubic-bezier(0.22, 0.8, 0.28, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      min-height: 100%;
+      background: var(--bg-deep);
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--cream);
+      font-family: var(--sans);
+      background:
+        radial-gradient(1000px 620px at 80% -8%, rgba(208, 144, 67, 0.17), transparent 64%),
+        radial-gradient(900px 700px at 0% 24%, rgba(38, 83, 66, 0.22), transparent 70%),
+        radial-gradient(800px 600px at 52% 112%, rgba(128, 65, 30, 0.2), transparent 70%),
+        linear-gradient(180deg, #0e1611 0%, #0b120e 55%, #080d0a 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body.has-modal { overflow: hidden; }
+
+    ::selection { background: rgba(215, 168, 92, 0.3); color: #fff6e6; }
+
+    button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 14px;
+      z-index: 300;
+      padding: 10px 16px;
+      border-radius: 10px;
+      color: #23160a;
+      background: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transform: translateY(-160%);
+      transition: transform 0.2s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    /* ================================================================
+       背景山水与氛围
+       ================================================================ */
+    .page-art {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .page-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.36;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.86 0 0 0 0 0.77 0 0 0 0 0.6 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(4px);
+      opacity: 0.9;
+    }
+
+    .orb-moon {
+      top: clamp(-170px, -9vw, -60px);
+      right: clamp(-140px, 3vw, 90px);
+      width: clamp(330px, 38vw, 620px);
+      aspect-ratio: 1;
+      background: radial-gradient(circle at 42% 42%, rgba(255, 231, 184, 0.18) 0%, rgba(228, 178, 100, 0.09) 38%, rgba(179, 125, 60, 0.03) 58%, transparent 70%);
+    }
+    .orb-moon::before {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 214, 158, 0.1);
+      box-shadow: inset 0 0 80px rgba(246, 214, 156, 0.045);
+    }
+    .orb-warm {
+      left: -180px;
+      top: 32%;
+      width: 520px;
+      aspect-ratio: 1;
+      background: radial-gradient(circle, rgba(190, 111, 56, 0.12), transparent 66%);
+      filter: blur(24px);
+    }
+    .orb-jade {
+      right: 8%;
+      bottom: -160px;
+      width: 560px;
+      aspect-ratio: 1;
+      background: radial-gradient(circle, rgba(53, 113, 88, 0.2), transparent 68%);
+      filter: blur(20px);
+    }
+
+    .mountain-art {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: min(46vh, 440px);
+      opacity: 0.8;
+    }
+    .mountain-art .far { fill: url(#mountainFar); }
+    .mountain-art .mid { fill: url(#mountainMid); }
+    .mountain-art .near { fill: url(#mountainNear); }
+
+    .mist {
+      position: absolute;
+      left: -10%;
+      width: 120%;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(218, 209, 185, 0.09), transparent 68%);
+      filter: blur(28px);
+      opacity: 0.8;
+    }
+    .mist-a { bottom: 16%; transform: translateX(-6%); }
+    .mist-b { bottom: 4%; transform: translateX(10%); opacity: 0.55; }
+
+    .vertical-motto {
+      position: fixed;
+      z-index: 2;
+      left: 24px;
+      top: 52%;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transform: translateY(-50%);
+      writing-mode: vertical-rl;
+      font-family: var(--kai);
+      font-size: 14px;
+      letter-spacing: 0.42em;
+      color: rgba(226, 205, 169, 0.28);
+      pointer-events: none;
+      user-select: none;
+    }
+    .motto-seal {
+      display: grid;
+      place-items: center;
+      width: 25px;
+      height: 25px;
+      border-radius: 4px;
+      border: 1px solid rgba(193, 93, 63, 0.5);
+      color: rgba(224, 110, 79, 0.58);
+      font-family: var(--kai);
+      font-size: 14px;
+      letter-spacing: 0;
+      line-height: 1;
+      writing-mode: horizontal-tb;
+      transform: rotate(-3deg);
+    }
+
+    /* ================================================================
+       顶栏
+       ================================================================ */
+    .topbar {
+      position: relative;
+      z-index: 20;
+      width: min(1220px, calc(100% - 64px));
+      min-height: 76px;
+      margin: 0 auto;
+      padding: 13px 0 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      color: var(--cream);
+      text-decoration: none;
+    }
+
+    .brand-seal {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      flex: none;
+      border-radius: 7px;
+      color: #fff2df;
+      background:
+        linear-gradient(150deg, rgba(255, 205, 158, 0.25), transparent 45%),
+        linear-gradient(145deg, #d05b3b 0%, #b23b25 55%, #8b2718 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 222, 183, 0.32), inset 0 0 0 3px rgba(91, 23, 12, 0.25), 0 8px 18px -8px rgba(0, 0, 0, 0.75);
+      font-family: var(--kai);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1;
+      transform: rotate(-3deg);
+    }
+
+    .brand-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; line-height: 1; }
+    .brand-copy strong {
+      font-family: var(--kai);
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+    }
+    .brand-copy small {
+      color: rgba(212, 195, 164, 0.6);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.19em;
+      white-space: nowrap;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+
+    .top-btn, .back-link {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(231, 215, 189, 0.72);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .top-btn:hover, .back-link:hover {
+      color: var(--cream);
+      background: rgba(255, 255, 255, 0.045);
+      border-color: rgba(231, 207, 165, 0.14);
+    }
+    .top-btn svg, .back-link svg { width: 16px; height: 16px; flex: none; }
+    .top-btn.is-off .sound-on { display: none; }
+    .top-btn:not(.is-off) .sound-off { display: none; }
+    .top-btn.is-off { color: rgba(200, 186, 160, 0.45); }
+    .back-link { margin-left: 4px; color: var(--gold-pale); }
+    .back-link .back-arrow { font-size: 14px; line-height: 1; transform: translateY(-0.5px); }
+
+    /* ================================================================
+       主布局
+       ================================================================ */
+    .game-shell {
+      position: relative;
+      z-index: 3;
+      width: min(1220px, calc(100% - 64px));
+      margin: 0 auto;
+      padding: 2px 0 6px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(336px, 28vw, 382px);
+      gap: clamp(24px, 2.8vw, 40px);
+      align-items: stretch;
+    }
+
+    .board-col {
+      --cell: clamp(42px, min(6.65vh, 6vw), 68px);
+      --board-w: calc(var(--cell) * 9.2);
+      --board-h: calc(var(--cell) * 10.2);
+      --frame: calc(var(--cell) * 0.17);
+      --thick: clamp(12px, calc(var(--cell) * 0.26), 20px);
+      --full-w: calc(var(--board-w) + var(--frame) * 2);
+      --full-h: calc(var(--board-h) + var(--frame) * 2);
+      --piece: calc(var(--cell) * 0.86);
+      --coin-depth: clamp(7px, calc(var(--cell) * 0.17), 11.5px);
+      --coin-step: calc(var(--coin-depth) / 10);
+      --tilt: 17deg;
+      --lift-selected: calc(var(--cell) * 0.28);
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ---------- 棋手与状态 ---------- */
+    .duel-bar {
+      width: var(--full-w);
+      min-height: 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      padding: 0 2px 12px;
+    }
+
+    .duelist {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .duelist.ai { flex-direction: row-reverse; text-align: right; }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-family: var(--kai);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1;
+      transition: box-shadow 0.3s ease, transform 0.3s var(--ease-out);
+    }
+    .avatar-player {
+      color: #fff3e2;
+      background: radial-gradient(circle at 34% 28%, #e47b56, #a92f1f 60%, #66160e);
+      box-shadow: inset 0 0 0 1px rgba(255, 221, 178, 0.38), 0 6px 14px rgba(0, 0, 0, 0.45);
+    }
+    .avatar-ai {
+      color: #f4dba6;
+      background: radial-gradient(circle at 34% 28%, #3d5345, #1a2a21 58%, #0a120d);
+      box-shadow: inset 0 0 0 1px rgba(226, 192, 133, 0.48), 0 6px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .duelist.is-active .avatar { transform: translateY(-1px); }
+    .duelist.player.is-active .avatar-player {
+      box-shadow: inset 0 0 0 1px rgba(255, 221, 178, 0.5), 0 0 0 2px rgba(221, 100, 66, 0.42), 0 0 22px rgba(219, 89, 55, 0.3);
+    }
+    .duelist.ai.is-active .avatar-ai {
+      box-shadow: inset 0 0 0 1px rgba(226, 192, 133, 0.6), 0 0 0 2px rgba(215, 168, 92, 0.36), 0 0 22px rgba(215, 168, 92, 0.22);
+    }
+    .duelist.is-checked .avatar { animation: checkPulse 0.95s ease-in-out infinite; }
+
+    .duelist-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; line-height: 1.15; }
+    .duelist-info strong {
+      font-family: var(--kai);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cream);
+      white-space: nowrap;
+    }
+    .duelist-info small {
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      color: rgba(180, 167, 144, 0.76);
+      white-space: nowrap;
+    }
+    .duelist.is-checked .duelist-info small { color: #f09377; }
+
+    .turn-status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(227, 200, 154, 0.16);
+      background: rgba(7, 12, 9, 0.52);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    }
+    .turn-stamp {
+      width: 30px;
+      height: 30px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff4e3;
+      background: radial-gradient(circle at 35% 28%, #e3714f, #ab3020 64%, #77190f);
+      box-shadow: inset 0 0 0 1px rgba(255, 222, 182, 0.36), 0 4px 10px rgba(0, 0, 0, 0.36);
+      font-family: var(--kai);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1;
+      transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .turn-stamp.is-black {
+      color: #23170e;
+      background: radial-gradient(circle at 35% 28%, #f5e8cb, #bfa67d 67%, #816844);
+      box-shadow: inset 0 0 0 1px rgba(255, 244, 220, 0.52), 0 4px 10px rgba(0, 0, 0, 0.36);
+    }
+    .turn-stamp.is-over {
+      color: var(--gold-bright);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 0 0 1px rgba(226, 192, 133, 0.28);
+    }
+    .turn-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.15; }
+    .turn-copy strong {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--cream);
+      white-space: nowrap;
+    }
+    .turn-copy span {
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      color: rgba(190, 173, 146, 0.68);
+      white-space: nowrap;
+    }
+    .turn-status.is-thinking .turn-stamp { animation: stampPulse 1.25s ease-in-out infinite; }
+    .turn-status.is-check .turn-copy strong { color: #ffc0a5; }
+
+    /* ---------- 棋盘场景 ---------- */
+    .board-scene {
+      position: relative;
+      width: 100%;
+      height: calc(var(--full-h) + var(--thick) + 24px);
+      display: flex;
+      justify-content: center;
+      perspective: 1500px;
+      perspective-origin: 50% 42%;
+      isolation: isolate;
+    }
+    .board-scene.is-impact { animation: sceneImpact 0.32s cubic-bezier(0.3, 0.7, 0.3, 1); }
+
+    .scene-watermark {
+      position: absolute;
+      z-index: -1;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%) rotate(-4deg);
+      font-family: var(--kai);
+      font-size: calc(var(--cell) * 5.2);
+      font-weight: 700;
+      line-height: 1;
+      color: rgba(240, 216, 172, 0.035);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .board-3d {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      width: var(--full-w);
+      height: var(--full-h);
+      margin-left: calc(var(--full-w) / -2);
+      transform-style: preserve-3d;
+      transform: rotateX(var(--tilt));
+      will-change: transform;
+    }
+
+    .board-top, .board-bottom { position: absolute; inset: 0; border-radius: clamp(10px, calc(var(--cell) * 0.22), 17px); }
+
+    .board-top {
+      transform-style: preserve-3d;
+      background:
+        linear-gradient(135deg, rgba(255, 214, 150, 0.28), transparent 28%),
+        repeating-linear-gradient(90deg, rgba(18, 8, 4, 0.18) 0 1px, transparent 1px 5px),
+        linear-gradient(135deg, #5a341d 0%, #341c0d 48%, #241109 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 227, 181, 0.38),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.52),
+        inset 1px 0 0 rgba(255, 213, 150, 0.16),
+        inset -1px 0 0 rgba(0, 0, 0, 0.28);
+    }
+
+    .board-bottom {
+      transform: translateZ(calc(var(--thick) * -1));
+      background: #130905;
+      box-shadow: 0 36px 58px -14px rgba(0, 0, 0, 0.78), 0 12px 22px rgba(0, 0, 0, 0.44);
+    }
+
+    .slab { position: absolute; background-color: #2b160b; backface-visibility: hidden; }
+    .slab.front {
+      left: 0;
+      top: 100%;
+      width: 100%;
+      height: var(--thick);
+      transform-origin: top center;
+      transform: rotateX(-90deg);
+      border-radius: 0 0 clamp(10px, calc(var(--cell) * 0.2), 16px) clamp(10px, calc(var(--cell) * 0.2), 16px);
+      background:
+        linear-gradient(180deg, rgba(255, 209, 143, 0.2), transparent 34%),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.26) 0 1px, transparent 1px 6px, rgba(255, 214, 154, 0.05) 6px 7px, transparent 7px 14px),
+        linear-gradient(180deg, #422414 0%, #2a140a 48%, #170a05 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 217, 160, 0.18);
+    }
+    .slab.back {
+      left: 0;
+      top: calc(var(--thick) * -1);
+      width: 100%;
+      height: var(--thick);
+      transform-origin: bottom center;
+      transform: rotateX(90deg);
+      background: linear-gradient(180deg, #1b0d06, #2d170b);
+    }
+    .slab.left, .slab.right {
+      top: 0;
+      width: var(--thick);
+      height: 100%;
+      background: linear-gradient(90deg, #190b05, #3a2011 55%, #221008);
+    }
+    .slab.left { left: calc(var(--thick) * -1); transform-origin: right center; transform: rotateY(-90deg); }
+    .slab.right { left: 100%; transform-origin: left center; transform: rotateY(90deg); }
+
+    .board-surface {
+      position: absolute;
+      inset: var(--frame);
+      border-radius: clamp(6px, calc(var(--cell) * 0.13), 10px);
+      transform-style: preserve-3d;
+      background:
+        radial-gradient(115% 78% at 28% 8%, rgba(255, 232, 190, 0.52), transparent 58%),
+        radial-gradient(95% 90% at 82% 94%, rgba(92, 43, 15, 0.34), transparent 62%),
+        repeating-linear-gradient(91deg, rgba(86, 46, 18, 0.055) 0 2px, transparent 2px 8px, rgba(255, 223, 165, 0.04) 8px 9px, transparent 9px 19px),
+        repeating-linear-gradient(88deg, rgba(73, 38, 14, 0.035) 0 1px, transparent 1px 29px),
+        repeating-linear-gradient(93deg, rgba(52, 24, 8, 0.025) 0 3px, transparent 3px 17px),
+        linear-gradient(135deg, #d9aa66 0%, #cb9752 44%, #b2783b 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(48, 24, 9, 0.6),
+        inset 0 1px 2px rgba(255, 245, 222, 0.45),
+        inset 0 0 28px rgba(80, 37, 12, 0.34);
+    }
+
+    .board-surface::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0.5;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045 .72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.22 0 0 0 0 0.11 0 0 0 0 0.04 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .surface-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        linear-gradient(112deg, rgba(255, 250, 232, 0.2) 0%, rgba(255, 244, 216, 0.06) 20%, transparent 42%),
+        radial-gradient(80% 55% at 20% 12%, rgba(255, 244, 215, 0.2), transparent 70%);
+      mix-blend-mode: screen;
+    }
+
+    .board-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      filter: drop-shadow(0 1px 0 rgba(255, 235, 200, 0.22));
+    }
+    .river-text text {
+      fill: rgba(64, 35, 16, 0.72);
+      font-family: var(--kai);
+      font-size: 62px;
+      font-weight: 700;
+      letter-spacing: 9px;
+      text-anchor: middle;
+      paint-order: stroke fill;
+      stroke: rgba(255, 222, 161, 0.12);
+      stroke-width: 1px;
+    }
+
+    .marker-layer, .hit-layer, .piece-layer, .fx-layer {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+    .marker-layer, .fx-layer { pointer-events: none; }
+    .hit-layer, .piece-layer { pointer-events: none; }
+
+    /* ---------- 行棋提示层 ---------- */
+    .marker {
+      position: absolute;
+      left: calc((var(--col) + 0.6) * var(--cell));
+      top: calc((var(--row) + 0.6) * var(--cell));
+      width: calc(var(--cell) * 0.96);
+      height: calc(var(--cell) * 0.96);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) translateZ(0.8px);
+    }
+
+    .marker.last-from {
+      width: calc(var(--cell) * 0.42);
+      height: calc(var(--cell) * 0.42);
+      border: 1.5px solid rgba(79, 43, 19, 0.4);
+      box-shadow: 0 0 0 1px rgba(255, 239, 207, 0.14);
+      transform: translate(-50%, -50%) translateZ(0.7px);
+    }
+    .marker.last-to {
+      width: calc(var(--cell) * 0.985);
+      height: calc(var(--cell) * 0.985);
+      border-radius: 22%;
+      background:
+        linear-gradient(90deg, rgba(255, 230, 178, 0.82) 0 20%, transparent 20% 80%, rgba(255, 230, 178, 0.82) 80% 100%) top left / 100% 2px no-repeat,
+        linear-gradient(90deg, rgba(255, 230, 178, 0.82) 0 20%, transparent 20% 80%, rgba(255, 230, 178, 0.82) 80% 100%) bottom left / 100% 2px no-repeat,
+        linear-gradient(180deg, rgba(255, 230, 178, 0.82) 0 20%, transparent 20% 80%, rgba(255, 230, 178, 0.82) 80% 100%) top left / 2px 100% no-repeat,
+        linear-gradient(180deg, rgba(255, 230, 178, 0.82) 0 20%, transparent 20% 80%, rgba(255, 230, 178, 0.82) 80% 100%) top right / 2px 100% no-repeat;
+      opacity: 0.82;
+      filter: drop-shadow(0 0 4px rgba(255, 197, 104, 0.22));
+      transform: translate(-50%, -50%) translateZ(0.8px);
+    }
+
+    .marker.selected {
+      width: calc(var(--cell) * 1.03);
+      height: calc(var(--cell) * 1.03);
+      border: 1.5px solid rgba(255, 216, 141, 0.88);
+      box-shadow: 0 0 0 1px rgba(91, 42, 15, 0.36), 0 0 15px rgba(255, 190, 92, 0.56), inset 0 0 8px rgba(255, 204, 118, 0.18);
+      animation: selectedRing 1.7s ease-in-out infinite;
+      transform: translate(-50%, -50%) translateZ(1.2px);
+    }
+
+    .marker.target-dot {
+      width: calc(var(--cell) * 0.25);
+      height: calc(var(--cell) * 0.25);
+      background: radial-gradient(circle at 35% 30%, #fff6d8 0%, #f3c36e 46%, #ba7524 100%);
+      box-shadow: 0 4px 8px rgba(34, 15, 3, 0.42), 0 0 14px rgba(255, 198, 90, 0.64), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      transform: translate(-50%, -50%) translateZ(calc(var(--cell) * 0.13));
+      animation: targetFloat 1.7s ease-in-out infinite;
+    }
+
+    .marker.target-capture {
+      width: calc(var(--cell) * 1.045);
+      height: calc(var(--cell) * 1.045);
+      border: 2px solid rgba(255, 214, 136, 0.96);
+      box-shadow: 0 0 0 2px rgba(102, 35, 19, 0.42), 0 0 14px rgba(255, 169, 72, 0.68), inset 0 0 10px rgba(255, 190, 91, 0.2);
+      animation: captureRing 1.35s ease-in-out infinite;
+      transform: translate(-50%, -50%) translateZ(1.4px);
+    }
+    .marker.target-capture::before, .marker.target-capture::after {
+      content: "";
+      position: absolute;
+      inset: 9%;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 228, 171, 0.55);
+    }
+    .marker.target-capture::after {
+      inset: -5%;
+      border-style: solid;
+      border-color: rgba(255, 214, 136, 0.28);
+    }
+
+    .marker.check {
+      width: calc(var(--cell) * 1.06);
+      height: calc(var(--cell) * 1.06);
+      border: 2px solid rgba(255, 103, 69, 0.95);
+      box-shadow: 0 0 0 1px rgba(72, 18, 8, 0.5), 0 0 18px rgba(255, 89, 53, 0.7), inset 0 0 12px rgba(255, 101, 66, 0.25);
+      animation: checkRing 0.9s ease-in-out infinite;
+      transform: translate(-50%, -50%) translateZ(1.3px);
+    }
+
+    .marker.hint-from {
+      width: calc(var(--cell) * 1.06);
+      height: calc(var(--cell) * 1.06);
+      border: 2px dashed rgba(160, 226, 197, 0.92);
+      box-shadow: 0 0 16px rgba(120, 204, 171, 0.36);
+      animation: hintPulse 1.2s ease-in-out infinite;
+      transform: translate(-50%, -50%) translateZ(1.5px);
+    }
+    .marker.hint-to {
+      width: calc(var(--cell) * 0.28);
+      height: calc(var(--cell) * 0.28);
+      background: radial-gradient(circle at 34% 30%, #f2fff9 0%, #9be0c3 48%, #3d9f7d 100%);
+      box-shadow: 0 0 16px rgba(125, 219, 184, 0.8), 0 4px 8px rgba(15, 31, 25, 0.45);
+      transform: translate(-50%, -50%) translateZ(calc(var(--cell) * 0.14));
+      animation: targetFloat 1.3s ease-in-out infinite;
+    }
+
+    /* ---------- 透明点击层 ---------- */
+    .hit {
+      position: absolute;
+      left: calc((var(--col) + 0.6) * var(--cell));
+      top: calc((var(--row) + 0.6) * var(--cell));
+      width: calc(var(--cell) * 1.01);
+      height: calc(var(--cell) * 1.01);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: default;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) translateZ(2px);
+    }
+    .hit.is-target { cursor: pointer; }
+
+    /* ---------- 棋子 ---------- */
+    .piece {
+      position: absolute;
+      left: calc((var(--col) + 0.6) * var(--cell));
+      top: calc((var(--row) + 0.6) * var(--cell));
+      width: var(--piece);
+      height: var(--piece);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      pointer-events: auto;
+      cursor: default;
+      transform: translate(-50%, -50%);
+      transform-style: preserve-3d;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .piece.is-mine { cursor: pointer; }
+
+    .piece-shadow {
+      position: absolute;
+      inset: -3%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(25, 10, 3, 0.62) 0%, rgba(25, 10, 3, 0.38) 42%, rgba(25, 10, 3, 0.08) 68%, transparent 76%);
+      transform: translateZ(0.6px) scale(1.06);
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    .piece-body {
+      position: absolute;
+      inset: 0;
+      display: block;
+      transform-style: preserve-3d;
+      transform: translateZ(var(--lift, 0px));
+      transition: transform 0.24s var(--ease-out);
+      will-change: transform;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .piece.is-mine:hover .piece-body { transform: translateZ(calc(var(--lift, 0px) + 4px)); }
+    }
+    .piece.is-selected { --lift: var(--lift-selected); }
+
+    .edge {
+      position: absolute;
+      inset: 0;
+      display: block;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translateZ(calc(var(--layer, 0) * var(--coin-step)));
+    }
+    .edge::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(10, 4, 1, var(--shade, 0));
+    }
+    .piece.red .edge {
+      background:
+        linear-gradient(120deg, rgba(255, 221, 174, 0.36) 0%, transparent 30%, rgba(42, 7, 3, 0.25) 72%, rgba(13, 3, 1, 0.5) 100%),
+        radial-gradient(circle at 36% 26%, #d98551 0%, #a5452c 34%, #7d2417 64%, #4e120b 100%);
+    }
+    .piece.black .edge {
+      background:
+        linear-gradient(120deg, rgba(240, 226, 196, 0.24) 0%, transparent 32%, rgba(0, 0, 0, 0.3) 72%, rgba(0, 0, 0, 0.58) 100%),
+        radial-gradient(circle at 36% 26%, #6c7a6c 0%, #3c4c40 36%, #202c24 66%, #0b110d 100%);
+    }
+
+    .piece-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transform: translateZ(calc(var(--coin-depth) + 0.2px));
+      color: var(--glyph);
+      background:
+        radial-gradient(circle at 34% 27%, #fffaf0 0%, #f6e7cb 30%, #e5cda6 60%, #cfb083 84%, #b6905e 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 251, 239, 0.62),
+        inset 0 2px 4px rgba(255, 255, 255, 0.45),
+        inset 0 -4px 8px rgba(76, 40, 13, 0.28),
+        0 2px 3px rgba(20, 8, 2, 0.25);
+      pointer-events: auto;
+    }
+    .piece.red .piece-face { --glyph: #a42617; --ring: rgba(142, 36, 20, 0.68); --ring-soft: rgba(255, 247, 228, 0.52); }
+    .piece.black .piece-face { --glyph: #1c2a22; --ring: rgba(36, 48, 39, 0.68); --ring-soft: rgba(255, 249, 233, 0.45); }
+
+    .piece-face::before {
+      content: "";
+      position: absolute;
+      inset: 6.5%;
+      border-radius: 50%;
+      border: 1.4px solid var(--ring);
+      box-shadow: inset 0 0 0 1px var(--ring-soft), 0 0 0 1px rgba(255, 247, 228, 0.24);
+    }
+    .piece-face::after {
+      content: "";
+      position: absolute;
+      inset: 13%;
+      border-radius: 50%;
+      border: 1px solid var(--ring);
+      opacity: 0.42;
+    }
+
+    .piece-glyph {
+      position: relative;
+      z-index: 1;
+      font-family: var(--kai);
+      font-size: calc(var(--piece) * 0.56);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0;
+      transform: translateY(-1%) translateZ(0.1px);
+      text-shadow: 0 1px 0 rgba(255, 249, 233, 0.62), 0 -1px 0 rgba(51, 21, 5, 0.22);
+    }
+
+    /* ---------- 吃子飞散效果 ---------- */
+    .burst {
+      position: absolute;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      transform-style: preserve-3d;
+    }
+    .spark {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--spark-color, #ffd580);
+      box-shadow: 0 0 8px var(--spark-color, #ffd580);
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+    .fx-ring {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: block;
+      width: calc(var(--cell) * 0.5);
+      height: calc(var(--cell) * 0.5);
+      border-radius: 50%;
+      border: 2px solid rgba(255, 218, 146, 0.92);
+      box-shadow: 0 0 18px rgba(255, 172, 71, 0.6), inset 0 0 12px rgba(255, 205, 126, 0.26);
+      opacity: 0;
+      transform: translate(-50%, -50%) translateZ(3px);
+    }
+
+    /* ---------- 棋盘下小字 ---------- */
+    .board-foot {
+      width: var(--full-w);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 4px 0;
+      color: rgba(201, 184, 153, 0.48);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+    }
+    .board-foot .tip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .board-foot .tip::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      flex: none;
+      border-radius: 50%;
+      background: rgba(215, 168, 92, 0.62);
+      box-shadow: 0 0 6px rgba(215, 168, 92, 0.35);
+    }
+    kbd {
+      font-family: var(--sans);
+      font-size: 9.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(234, 210, 170, 0.2);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(232, 214, 186, 0.6);
+    }
+
+    /* ================================================================
+       右侧控制面板
+       ================================================================ */
+    .panel {
+      position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 22px 16px;
+      border-radius: 24px;
+      border: 1px solid rgba(228, 197, 143, 0.15);
+      background:
+        linear-gradient(155deg, rgba(255, 236, 203, 0.055), transparent 26%),
+        linear-gradient(165deg, rgba(29, 39, 31, 0.9), rgba(15, 22, 18, 0.95) 60%, rgba(12, 18, 14, 0.97));
+      box-shadow: 0 30px 64px -30px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(236, 194, 120, 0.78), transparent);
+    }
+
+    .panel-label, .record-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .panel-label { margin-bottom: 11px; }
+    .panel-label h2, .record-head h2 {
+      margin: 0;
+      font-family: var(--kai);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--cream);
+    }
+    .panel-label > span {
+      font-family: var(--latin);
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: rgba(206, 184, 146, 0.42);
+      white-space: nowrap;
+    }
+    .record-head { margin-bottom: 8px; }
+    .record-head > span {
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      color: rgba(187, 169, 140, 0.62);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .level-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    .level-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      min-height: 65px;
+      padding: 10px 12px 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(231, 208, 168, 0.13);
+      background: rgba(255, 255, 255, 0.027);
+      color: var(--cream-2);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-out), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+    .level-card:hover {
+      transform: translateY(-1px);
+      border-color: rgba(231, 208, 168, 0.28);
+      background: rgba(255, 255, 255, 0.052);
+    }
+    .level-card.is-active {
+      color: var(--cream);
+      border-color: rgba(226, 180, 107, 0.64);
+      background: linear-gradient(150deg, rgba(214, 165, 91, 0.2), rgba(214, 165, 91, 0.055));
+      box-shadow: inset 0 1px 0 rgba(255, 231, 189, 0.16), 0 8px 20px -12px rgba(198, 144, 66, 0.45);
+    }
+    .level-card.is-active::after {
+      content: "";
+      position: absolute;
+      top: 11px;
+      right: 11px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 8px rgba(242, 204, 135, 0.9);
+    }
+    .level-name {
+      font-family: var(--kai);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+    }
+    .level-note {
+      color: rgba(175, 162, 141, 0.74);
+      font-size: 10.5px;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+    }
+    .level-card.is-active .level-note { color: rgba(214, 190, 148, 0.92); }
+    .level-pips { display: flex; gap: 3px; margin-top: 5px; }
+    .level-pips i {
+      display: block;
+      width: 15px;
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .level-pips i.on { background: rgba(215, 168, 92, 0.42); }
+    .level-card.is-active .level-pips i.on { background: var(--gold-bright); box-shadow: 0 0 7px rgba(242, 204, 135, 0.48); }
+
+    .side-row { display: flex; align-items: center; gap: 10px; margin-top: 11px; }
+    .row-label { flex: none; color: rgba(180, 164, 140, 0.66); font-size: 11px; letter-spacing: 0.12em; }
+    .side-toggle {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(231, 208, 168, 0.1);
+      background: rgba(6, 11, 8, 0.44);
+    }
+    .side-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 6px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: rgba(187, 171, 144, 0.68);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .side-btn:hover { color: var(--cream); }
+    .side-btn.is-active {
+      background: rgba(232, 204, 155, 0.12);
+      color: var(--cream);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    .side-dot {
+      width: 9px;
+      height: 9px;
+      flex: none;
+      border-radius: 50%;
+    }
+    .side-dot.red { background: radial-gradient(circle at 35% 30%, #ef8061, #b13421 68%, #7a1a10); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
+    .side-dot.black { background: radial-gradient(circle at 35% 30%, #607467, #223229 68%, #0a110d); box-shadow: inset 0 0 0 1px rgba(226, 192, 133, 0.38); }
+    .side-hint { font-size: 9.5px; font-weight: 500; letter-spacing: 0.04em; color: rgba(173, 156, 129, 0.56); }
+    .side-btn.is-active .side-hint { color: rgba(214, 188, 142, 0.8); }
+
+    .panel-divider {
+      height: 1px;
+      margin: 14px 0 12px;
+      background: linear-gradient(90deg, transparent, rgba(229, 200, 150, 0.15) 14%, rgba(229, 200, 150, 0.15) 86%, transparent);
+    }
+
+    .moves {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 86px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(215, 168, 92, 0.3) transparent;
+    }
+    .moves::-webkit-scrollbar { width: 4px; }
+    .moves::-webkit-scrollbar-thumb { background: rgba(215, 168, 92, 0.28); border-radius: 4px; }
+    .moves::-webkit-scrollbar-track { background: transparent; }
+
+    .moves-empty {
+      min-height: 86px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 0 8px;
+      text-align: center;
+    }
+    .moves-empty .empty-glyph {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 3px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(226, 190, 128, 0.28);
+      background: radial-gradient(circle at 35% 30%, rgba(230, 194, 134, 0.14), transparent 75%);
+      font-family: var(--kai);
+      font-size: 19px;
+      color: rgba(236, 206, 154, 0.75);
+    }
+    .moves-empty strong {
+      font-family: var(--kai);
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: rgba(238, 220, 190, 0.76);
+    }
+    .moves-empty small { font-size: 10.5px; color: rgba(190, 176, 153, 0.54); letter-spacing: 0.04em; }
+    .moves-empty[hidden] { display: none; }
+
+    .moves-list {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .moves-list:empty { display: none; }
+    .move-row {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 3px;
+      padding: 4px 5px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .move-row:nth-child(odd) { background: rgba(255, 255, 255, 0.018); }
+    .move-no {
+      text-align: center;
+      font-family: var(--latin);
+      font-size: 10.5px;
+      color: rgba(200, 183, 154, 0.46);
+      font-variant-numeric: tabular-nums;
+    }
+    .move {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.02em;
+    }
+    .move:not(.is-missing)::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      flex: none;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.5;
+    }
+    .move.red { color: #f0d7b7; }
+    .move.black { color: #aebcb1; }
+    .move.is-last { background: rgba(214, 165, 91, 0.18); color: #ffe7ba; box-shadow: inset 0 0 0 1px rgba(214, 165, 91, 0.22); }
+    .move.is-last::before { opacity: 0.9; }
+    .move.is-missing { color: rgba(185, 170, 146, 0.22); padding-left: 15px; }
+
+    .panel-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      min-width: 0;
+      padding: 0 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(230, 202, 154, 0.16);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--cream-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-out), border-color 0.18s ease, background 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+    }
+    .action-btn svg { width: 15px; height: 15px; flex: none; }
+    .action-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(230, 202, 154, 0.34);
+      background: rgba(255, 255, 255, 0.065);
+      color: var(--cream);
+    }
+    .action-btn:active:not(:disabled) { transform: translateY(0); }
+    .action-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .action-btn.action-primary {
+      border-color: rgba(255, 233, 193, 0.42);
+      background: linear-gradient(150deg, #e6bc72, #c18b46);
+      color: #26170a;
+      box-shadow: 0 10px 22px -12px rgba(199, 141, 66, 0.72), inset 0 1px 0 rgba(255, 248, 225, 0.5);
+    }
+    .action-btn.action-primary:hover:not(:disabled) {
+      border-color: rgba(255, 233, 193, 0.62);
+      background: linear-gradient(150deg, #f0ca84, #cd9953);
+      color: #1b0f05;
+    }
+    .action-btn.is-loading svg { animation: spin 1.1s linear infinite; }
+
+    .engine-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-top: 10px;
+      min-height: 16px;
+      color: rgba(192, 178, 155, 0.55);
+      font-size: 10.5px;
+      line-height: 1.5;
+      letter-spacing: 0.035em;
+      font-variant-numeric: tabular-nums;
+    }
+    .engine-note::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      margin-top: 5px;
+      flex: none;
+      border-radius: 50%;
+      background: rgba(215, 168, 92, 0.55);
+    }
+    .engine-note.is-live::before {
+      background: var(--gold-bright);
+      box-shadow: 0 0 8px rgba(244, 205, 134, 0.8);
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+
+    /* ================================================================
+       页脚、提示与弹窗
+       ================================================================ */
+    .page-foot {
+      position: relative;
+      z-index: 3;
+      width: min(1220px, calc(100% - 64px));
+      margin: 0 auto;
+      padding: 0 0 14px;
+      text-align: center;
+      color: rgba(186, 170, 143, 0.34);
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+    }
+    .page-foot .dot { margin: 0 0.7em; opacity: 0.5; }
+
+    .toast {
+      position: fixed;
+      z-index: 150;
+      left: 50%;
+      bottom: 28px;
+      max-width: min(88vw, 460px);
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(233, 204, 151, 0.24);
+      background: rgba(13, 20, 16, 0.94);
+      color: var(--gold-pale);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity 0.25s ease, transform 0.25s var(--ease-out);
+    }
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    dialog.modal {
+      width: min(92vw, 620px);
+      max-width: 620px;
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 24px;
+      background: transparent;
+      color: var(--cream);
+      overflow: visible;
+    }
+    dialog.modal::backdrop {
+      background: rgba(3, 7, 5, 0.74);
+      backdrop-filter: blur(7px);
+    }
+    dialog.modal[open] { animation: modalIn 0.3s var(--ease-out) both; }
+
+    .modal-card {
+      position: relative;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 30px 30px 26px;
+      border-radius: 24px;
+      border: 1px solid rgba(231, 202, 151, 0.2);
+      background:
+        linear-gradient(150deg, rgba(255, 237, 204, 0.06), transparent 25%),
+        linear-gradient(165deg, #1d2921 0%, #131b16 55%, #0d1410 100%);
+      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(215, 168, 92, 0.3) transparent;
+    }
+    .modal-card::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 17px;
+      border: 1px solid rgba(231, 202, 151, 0.075);
+      pointer-events: none;
+    }
+    .modal-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(236, 192, 116, 0.82), transparent);
+      pointer-events: none;
+    }
+    .modal-close {
+      position: absolute;
+      z-index: 3;
+      top: 15px;
+      right: 15px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(231, 207, 166, 0.14);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--cream-2);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.08); color: var(--cream); transform: rotate(90deg); }
+    .modal-close svg { width: 15px; height: 15px; }
+
+    .modal-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 9px;
+      font-family: var(--latin);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(218, 173, 101, 0.8);
+    }
+    .modal-eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; opacity: 0.65; }
+    .modal-title {
+      margin: 0;
+      padding-right: 34px;
+      font-family: var(--kai);
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      line-height: 1.3;
+      color: var(--cream);
+    }
+    .modal-desc {
+      margin: 10px 0 0;
+      color: var(--cream-2);
+      font-size: 13px;
+      line-height: 1.82;
+    }
+
+    .help-modal { width: min(92vw, 660px) !important; max-width: 660px !important; }
+    .help-lead { max-width: 46em; font-size: 12.5px; color: rgba(214, 198, 172, 0.85); }
+    .help-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-top: 19px;
+    }
+    .help-item {
+      padding: 14px 14px 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(233, 208, 164, 0.09);
+      background: rgba(255, 255, 255, 0.028);
+    }
+    .help-item h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-family: var(--kai);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--gold-pale);
+    }
+    .help-item h3 span {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #e6bd78, #c28b45);
+      color: #28190a;
+      font-family: var(--kai);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .help-item p { margin: 0; color: rgba(193, 180, 159, 0.82); font-size: 12px; line-height: 1.76; }
+    .help-item em { color: var(--gold-pale); font-style: normal; }
+    .help-levels {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 11px;
+    }
+    .help-level {
+      padding: 9px 6px 8px;
+      border-radius: 11px;
+      border: 1px solid rgba(233, 208, 164, 0.08);
+      background: rgba(9, 14, 11, 0.34);
+      text-align: center;
+    }
+    .help-level strong { display: block; font-family: var(--kai); font-size: 14px; letter-spacing: 0.08em; color: var(--cream); }
+    .help-level small { display: block; margin-top: 2px; font-size: 10px; color: rgba(176, 160, 136, 0.7); white-space: nowrap; }
+    .rule-note {
+      margin: 14px 0 0;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border-left: 2px solid rgba(201, 74, 47, 0.7);
+      background: rgba(201, 74, 47, 0.075);
+      color: rgba(214, 194, 164, 0.8);
+      font-size: 11.5px;
+      line-height: 1.75;
+    }
+    .help-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+
+    .modal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 21px;
+      border-radius: 12px;
+      border: 1px solid rgba(232, 204, 155, 0.18);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--cream-2);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s var(--ease-out), border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .modal-btn:hover { transform: translateY(-1px); border-color: rgba(232, 204, 155, 0.36); background: rgba(255, 255, 255, 0.065); color: var(--cream); }
+    .modal-btn.primary {
+      border-color: rgba(255, 233, 193, 0.44);
+      background: linear-gradient(150deg, #e6bc72, #c18b46);
+      color: #26170a;
+      box-shadow: 0 10px 22px -12px rgba(199, 141, 66, 0.72), inset 0 1px 0 rgba(255, 248, 225, 0.5);
+    }
+    .modal-btn.primary:hover { background: linear-gradient(150deg, #f0ca84, #cd9953); color: #1b0f05; border-color: rgba(255, 233, 193, 0.64); }
+
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+    /* 确认弹窗 */
+    .confirm-card { text-align: left; padding: 28px 28px 24px; }
+    .confirm-card .modal-title { font-size: 24px; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+    /* 终局弹窗 */
+    .result-card { padding: 32px 30px 28px; text-align: center; }
+    .result-card .modal-eyebrow { justify-content: center; }
+    .result-seal {
+      width: 78px;
+      height: 78px;
+      margin: 2px auto 17px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff2df;
+      background:
+        linear-gradient(150deg, rgba(255, 208, 163, 0.25), transparent 45%),
+        linear-gradient(145deg, #d05b3b 0%, #ae3822 58%, #822314 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 222, 183, 0.38), inset 0 0 0 5px rgba(91, 23, 12, 0.2), 0 14px 30px -12px rgba(0, 0, 0, 0.8), 0 0 34px rgba(201, 74, 47, 0.24);
+      font-family: var(--kai);
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .result-card.is-loss .result-seal {
+      color: #efe0c5;
+      background: linear-gradient(145deg, #536358 0%, #2c3b32 55%, #142019 100%);
+      box-shadow: inset 0 0 0 1px rgba(226, 192, 133, 0.38), inset 0 0 0 5px rgba(0, 0, 0, 0.22), 0 14px 30px -12px rgba(0, 0, 0, 0.8);
+    }
+    .result-card.is-draw .result-seal {
+      color: #2a1a0b;
+      background: linear-gradient(145deg, #f1d59d, #c59958 58%, #96703a 100%);
+      box-shadow: inset 0 0 0 1px rgba(255, 246, 224, 0.5), inset 0 0 0 5px rgba(84, 51, 20, 0.16), 0 14px 30px -12px rgba(0, 0, 0, 0.8);
+    }
+    .result-card .modal-title { padding-right: 0; font-size: 32px; letter-spacing: 0.16em; }
+    .result-card .modal-desc { max-width: 23em; margin: 10px auto 0; font-size: 13px; }
+    .result-stats {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 17px;
+    }
+    .result-stat {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(233, 208, 164, 0.12);
+      background: rgba(255, 255, 255, 0.035);
+      color: rgba(217, 201, 174, 0.82);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+    .result-card .modal-actions { justify-content: center; }
+
+    /* ================================================================
+       动画
+       ================================================================ */
+    @keyframes selectedRing {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(91, 42, 15, 0.36), 0 0 12px rgba(255, 190, 92, 0.45), inset 0 0 8px rgba(255, 204, 118, 0.16); }
+      50% { box-shadow: 0 0 0 1px rgba(91, 42, 15, 0.36), 0 0 22px rgba(255, 196, 96, 0.8), inset 0 0 10px rgba(255, 204, 118, 0.25); }
+    }
+    @keyframes targetFloat {
+      0%, 100% { margin-top: 0; opacity: 0.88; }
+      50% { margin-top: -3px; opacity: 1; }
+    }
+    @keyframes captureRing {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+    @keyframes checkRing {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    @keyframes checkPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(238, 93, 64, 0.55), 0 0 16px rgba(238, 93, 64, 0.3); }
+      50% { box-shadow: 0 0 0 3px rgba(255, 116, 82, 0.8), 0 0 28px rgba(238, 93, 64, 0.55); }
+    }
+    @keyframes stampPulse {
+      0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 222, 182, 0.36), 0 4px 10px rgba(0, 0, 0, 0.36), 0 0 0 0 rgba(242, 204, 135, 0.28); }
+      50% { box-shadow: inset 0 0 0 1px rgba(255, 222, 182, 0.5), 0 4px 10px rgba(0, 0, 0, 0.36), 0 0 0 6px rgba(242, 204, 135, 0.08); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.55; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes sceneImpact {
+      0%, 100% { transform: translateY(0); }
+      28% { transform: translateY(4px); }
+      58% { transform: translateY(-1.5px); }
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.975); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ================================================================
+       响应式
+       ================================================================ */
+    @media (max-width: 1319px) {
+      .vertical-motto { display: none; }
+    }
+
+    @media (max-width: 1020px) {
+      .topbar { width: calc(100% - 40px); }
+      .game-shell {
+        width: calc(100% - 32px);
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 22px;
+        padding-bottom: 12px;
+      }
+      .board-col {
+        --cell: clamp(30px, 9.2vw, 56px);
+        --tilt: 13deg;
+      }
+      .board-scene { height: calc(var(--full-h) + var(--thick) + 26px); }
+      .panel { width: 100%; max-width: 560px; }
+      .moves { flex: 0 0 auto; max-height: 170px; min-height: 86px; }
+      .page-foot { width: calc(100% - 40px); }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { width: calc(100% - 28px); min-height: 64px; padding: 11px 0 6px; gap: 10px; }
+      .brand { gap: 10px; }
+      .brand-seal { width: 35px; height: 35px; border-radius: 6px; font-size: 21px; }
+      .brand-copy { gap: 4px; }
+      .brand-copy strong { font-size: 21px; letter-spacing: 0.1em; }
+      .brand-copy small { font-size: 8.5px; letter-spacing: 0.11em; }
+      .top-actions { gap: 1px; }
+      .top-btn, .back-link { height: 34px; padding: 0 9px; font-size: 11.5px; letter-spacing: 0.04em; }
+      .top-btn .sound-text, .back-link .back-text { display: none; }
+      .top-btn { width: 34px; padding: 0; }
+      .back-link { width: 34px; padding: 0; margin-left: 1px; }
+      .back-link .back-arrow { font-size: 17px; transform: none; }
+
+      .game-shell { width: calc(100% - 24px); gap: 18px; padding-top: 0; }
+      .board-col { --tilt: 11deg; }
+      .board-scene { height: calc(var(--full-h) + var(--thick) + 22px); perspective: 1100px; }
+      .board-3d { top: 14px; }
+
+      .duel-bar { gap: 6px; padding: 0 1px 9px; min-height: 40px; }
+      .avatar { width: 32px; height: 32px; font-size: 16px; }
+      .duelist { gap: 7px; }
+      .duelist-info { gap: 2px; }
+      .duelist-info strong { font-size: 15px; }
+      .duelist-info small { font-size: 9.5px; letter-spacing: 0.01em; }
+      .turn-status { gap: 7px; padding: 4px 10px 4px 5px; }
+      .turn-stamp { width: 26px; height: 26px; font-size: 14px; }
+      .turn-copy strong { font-size: 12px; }
+      .turn-copy span { font-size: 9.5px; }
+
+      .board-foot { padding-top: 4px; font-size: 10px; letter-spacing: 0.05em; }
+      .board-foot .desktop-tip { display: none; }
+
+      .panel { padding: 18px 16px 14px; border-radius: 20px; }
+      .panel-label { margin-bottom: 9px; }
+      .panel-label h2, .record-head h2 { font-size: 15px; }
+      .panel-label > span { font-size: 8.5px; letter-spacing: 0.16em; }
+      .level-grid { gap: 8px; }
+      .level-card { min-height: 60px; padding: 9px 11px 8px; }
+      .level-name { font-size: 17px; }
+      .level-note { font-size: 10px; }
+      .level-card.is-active::after { top: 9px; right: 9px; }
+      .level-pips { margin-top: 4px; }
+      .level-pips i { width: 13px; }
+      .side-row { margin-top: 9px; }
+      .moves { max-height: 148px; min-height: 82px; }
+      .moves-empty { min-height: 82px; padding: 8px 0 6px; }
+      .panel-actions { gap: 7px; margin-top: 10px; }
+      .action-btn { height: 44px; font-size: 12.5px; }
+      .engine-note { margin-top: 9px; font-size: 10px; }
+
+      .page-foot { width: calc(100% - 28px); padding-bottom: 16px; font-size: 9.5px; letter-spacing: 0.1em; }
+      .page-foot .foot-extra { display: none; }
+      .toast { bottom: 18px; padding: 9px 15px; font-size: 12px; }
+
+      .modal-card { padding: 26px 20px 20px; border-radius: 20px; }
+      dialog.modal { border-radius: 20px; }
+      .modal-title { font-size: 23px; }
+      .modal-close { top: 12px; right: 12px; width: 32px; height: 32px; }
+      .help-grid { grid-template-columns: 1fr; gap: 8px; margin-top: 15px; }
+      .help-item { padding: 11px 12px 10px; }
+      .help-item h3 { margin-bottom: 4px; font-size: 14px; }
+      .help-item p { font-size: 11.5px; line-height: 1.68; }
+      .help-levels { gap: 6px; margin-top: 8px; }
+      .help-level { padding: 8px 3px 7px; }
+      .help-level strong { font-size: 13px; }
+      .help-level small { font-size: 9px; }
+      .rule-note { padding: 9px 11px; font-size: 11px; margin-top: 11px; }
+      .help-actions { margin-top: 13px; }
+      .modal-btn { height: 42px; padding: 0 16px; font-size: 12.5px; }
+      .confirm-card { padding: 24px 20px 20px; }
+      .result-card { padding: 28px 20px 24px; }
+      .result-seal { width: 68px; height: 68px; font-size: 37px; margin-bottom: 14px; }
+      .result-card .modal-title { font-size: 27px; }
+      .result-card .modal-desc { font-size: 12px; }
+      .modal-actions { gap: 8px; margin-top: 18px; }
+    }
+
+    @media (max-width: 360px) {
+      .brand-copy small { display: none; }
+      .duelist-info small { font-size: 9px; }
+      .turn-copy span { display: none; }
+      .turn-status { padding: 4px 8px 4px 5px; }
+      .panel { padding: 16px 13px 12px; }
+      .level-note { font-size: 9.5px; }
+      .side-hint { display: none; }
+    }
+
+    @media (max-height: 720px) and (min-width: 1021px) {
+      .topbar { min-height: 64px; padding: 8px 0 4px; }
+      .page-foot { padding-bottom: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .marker.target-dot, .marker.hint-to { margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到棋盘</a>
+
+  <div class="page-art" aria-hidden="true">
+    <div class="orb orb-moon"></div>
+    <div class="orb orb-jade"></div>
+    <div class="orb orb-warm"></div>
+    <svg class="mountain-art" viewBox="0 0 1440 420" preserveAspectRatio="none" focusable="false">
+      <defs>
+        <linearGradient id="mountainFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1c2d25" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#0c120e" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="mountainMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#13241c" stop-opacity=".82"/>
+          <stop offset="1" stop-color="#0c120e" stop-opacity=".1"/>
+        </linearGradient>
+        <linearGradient id="mountainNear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0c1712" stop-opacity=".96"/>
+          <stop offset="1" stop-color="#080d0a" stop-opacity=".9"/>
+        </linearGradient>
+      </defs>
+      <path class="far" d="M0 336 L88 286 C128 255 154 271 192 240 C233 207 260 224 304 201 C348 178 377 219 419 235 C468 254 503 224 548 247 C597 272 630 301 684 283 C733 266 768 230 818 247 C863 262 898 300 945 310 C998 322 1034 281 1082 262 C1128 244 1168 280 1211 294 C1262 310 1310 269 1360 246 C1386 234 1418 250 1440 258 L1440 420 L0 420 Z"/>
+      <path class="mid" d="M0 384 C65 352 110 342 170 314 C222 290 259 315 306 300 C361 282 389 318 437 334 C490 352 532 324 584 331 C641 338 672 369 731 363 C782 358 821 329 876 337 C933 345 967 376 1023 378 C1066 380 1108 350 1157 344 C1211 337 1264 362 1309 366 C1356 370 1401 351 1440 345 L1440 420 L0 420 Z"/>
+      <path class="near" d="M0 416 C92 391 166 396 239 380 C300 366 345 384 409 392 C476 400 527 378 592 387 C662 396 715 414 781 405 C846 396 892 374 959 384 C1019 393 1071 413 1135 408 C1203 403 1267 383 1338 393 C1375 398 1410 403 1440 407 L1440 420 L0 420 Z"/>
+    </svg>
+    <div class="mist mist-a"></div>
+    <div class="mist mist-b"></div>
+  </div>
+
+  <div class="vertical-motto" aria-hidden="true">
+    <span>河界三分阔</span>
+    <span>计谋万丈深</span>
+    <span class="motto-seal">弈</span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#main" aria-label="楚河汉界，回到棋盘">
+      <span class="brand-seal" aria-hidden="true">弈</span>
+      <span class="brand-copy">
+        <strong>楚河汉界</strong>
+        <small>中国象棋 · 2.5D 人机对弈</small>
+      </span>
+    </a>
+    <nav class="top-actions" aria-label="页面工具">
+      <button class="top-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="关闭音效" title="开关音效">
+        <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4 9.5h3l4.2-3.7v12.4L7 14.5H4z"/>
+          <path d="M15 9a4.4 4.4 0 0 1 0 6"/>
+          <path d="M17.8 6.5a8 8 0 0 1 0 11"/>
+        </svg>
+        <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4 9.5h3l4.2-3.7v12.4L7 14.5H4z"/>
+          <path d="m16 9.5 5 5m0-5-5 5"/>
+        </svg>
+        <span class="sound-text">音效</span>
+      </button>
+      <button class="top-btn" id="helpBtn" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="8.5"/>
+          <path d="M9.8 9.2a2.3 2.3 0 1 1 3.6 1.9c-.9.6-1.4 1.1-1.4 2.2"/>
+          <path d="M12 16.7h.01"/>
+        </svg>
+        <span class="sound-text">玩法</span>
+      </button>
+      <a class="back-link" href="./index.html" aria-label="回到字里行间首页">
+        <span class="back-arrow" aria-hidden="true">←</span>
+        <span class="back-text">字里行间</span>
+      </a>
+    </nav>
+  </header>
+
+  <main class="game-shell" id="main">
+    <section class="board-col" aria-label="棋盘与对局状态">
+      <div class="duel-bar" id="duelBar">
+        <div class="duelist player is-active" id="playerCard">
+          <span class="avatar avatar-player" aria-hidden="true">我</span>
+          <div class="duelist-info">
+            <strong>你</strong>
+            <small><span id="playerSideTag">红方</span> · 玩家</small>
+          </div>
+        </div>
+        <div class="turn-status" id="turnStatus" role="status" aria-live="polite">
+          <span class="turn-stamp" id="turnStamp" aria-hidden="true">红</span>
+          <div class="turn-copy">
+            <strong id="statusTitle">轮到你落子</strong>
+            <span id="statusSub">红方先行 · 点选棋子</span>
+          </div>
+        </div>
+        <div class="duelist ai" id="aiCard">
+          <span class="avatar avatar-ai" aria-hidden="true">弈</span>
+          <div class="duelist-info">
+            <strong>弈</strong>
+            <small><span id="aiLevelTag">棋友</span> · <span id="aiSideTag">黑方</span></small>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-scene" id="boardScene">
+        <div class="scene-watermark" aria-hidden="true">弈</div>
+        <div class="board-3d" id="board3d">
+          <div class="board-top" id="boardTop">
+            <div class="board-surface" id="boardSurface">
+              <div class="surface-sheen" aria-hidden="true"></div>
+              <svg class="board-art" viewBox="0 0 920 1020" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <g fill="none" stroke="#4b2a14" stroke-linecap="square" stroke-linejoin="miter">
+                  <rect x="60" y="60" width="800" height="900" stroke-width="5.6" opacity=".9"/>
+                  <g stroke-width="2.35" opacity=".8">
+                    <path d="M60 160H860 M60 260H860 M60 360H860 M60 460H860 M60 560H860 M60 660H860 M60 760H860 M60 860H860"/>
+                    <path d="M160 60V460 M160 560V960 M260 60V460 M260 560V960 M360 60V460 M360 560V960 M460 60V460 M460 560V960 M560 60V460 M560 560V960 M660 60V460 M660 560V960 M760 60V460 M760 560V960"/>
+                    <path d="M360 60L560 260 M560 60L360 260 M360 760L560 960 M560 760L360 960"/>
+                  </g>
+                  <g id="markerArt" stroke-width="2.5" opacity=".7"></g>
+                </g>
+                <g class="river-text" aria-hidden="true">
+                  <text id="riverLeft" x="278" y="531">楚 河</text>
+                  <text id="riverRight" x="642" y="531">汉 界</text>
+                </g>
+              </svg>
+              <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+              <div class="marker-layer" id="markerLayer" aria-hidden="true"></div>
+              <div class="piece-layer" id="pieceLayer"></div>
+              <div class="hit-layer" id="hitLayer"></div>
+            </div>
+          </div>
+          <div class="slab back" aria-hidden="true"></div>
+          <div class="slab left" aria-hidden="true"></div>
+          <div class="slab right" aria-hidden="true"></div>
+          <div class="slab front" aria-hidden="true"></div>
+          <div class="board-bottom" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="board-foot" aria-hidden="true">
+        <span class="tip">点选棋子，再点落点</span>
+        <span class="tip desktop-tip"><kbd>Esc</kbd> 取消选子</span>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="对弈设置与行棋记录">
+      <div class="panel-label">
+        <h2>选择棋力</h2>
+        <span>CHOOSE YOUR RIVAL</span>
+      </div>
+      <div class="level-grid" id="levelGrid" role="group" aria-label="电脑棋力">
+        <button class="level-card" type="button" data-level="1" aria-pressed="false" aria-label="入门：初识棋路，偶有疏漏">
+          <span class="level-name">入门</span>
+          <span class="level-note">初识棋路，偶有疏漏</span>
+          <span class="level-pips" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
+        </button>
+        <button class="level-card is-active" type="button" data-level="2" aria-pressed="true" aria-label="棋友：稳扎稳打，算至两步">
+          <span class="level-name">棋友</span>
+          <span class="level-note">稳扎稳打，算至两步</span>
+          <span class="level-pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>
+        </button>
+        <button class="level-card" type="button" data-level="3" aria-pressed="false" aria-label="名手：攻守有度，步步紧逼">
+          <span class="level-name">名手</span>
+          <span class="level-note">攻守有度，步步紧逼</span>
+          <span class="level-pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+        </button>
+        <button class="level-card" type="button" data-level="4" aria-pressed="false" aria-label="宗师：全力推演，深思熟虑">
+          <span class="level-name">宗师</span>
+          <span class="level-note">全力推演，深思熟虑</span>
+          <span class="level-pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
+        </button>
+      </div>
+
+      <div class="side-row">
+        <span class="row-label">我执</span>
+        <div class="side-toggle" role="group" aria-label="选择执子">
+          <button class="side-btn is-active" id="sideRed" type="button" data-side="red" aria-pressed="true">
+            <span class="side-dot red" aria-hidden="true"></span>执红<span class="side-hint">先行</span>
+          </button>
+          <button class="side-btn" id="sideBlack" type="button" data-side="black" aria-pressed="false">
+            <span class="side-dot black" aria-hidden="true"></span>执黑<span class="side-hint">后行</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-divider" aria-hidden="true"></div>
+
+      <div class="record-head">
+        <h2>行棋录</h2>
+        <span id="moveCount">0 着</span>
+      </div>
+      <div class="moves" id="moves" tabindex="0" aria-label="行棋记录">
+        <div class="moves-empty" id="movesEmpty">
+          <span class="empty-glyph" aria-hidden="true">弈</span>
+          <strong>棋盘未动，胜负未分</strong>
+          <small>执红先行，落下第一子</small>
+        </div>
+        <ol class="moves-list" id="movesList"></ol>
+      </div>
+
+      <div class="panel-actions">
+        <button class="action-btn" id="undoBtn" type="button" disabled title="退回你的上一回合">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M9 7 4.5 11.5 9 16"/>
+            <path d="M4.8 11.5H14a5 5 0 0 1 0 10h-2"/>
+          </svg>
+          <span>悔棋</span>
+        </button>
+        <button class="action-btn" id="hintBtn" type="button" title="让电脑为你想一步">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 3.5c.5 4.6 3.1 7.2 7.7 7.7-4.6.5-7.2 3.1-7.7 7.7-.5-4.6-3.1-7.2-7.7-7.7 4.6-.5 7.2-3.1 7.7-7.7Z"/>
+            <path d="M18.6 17.2c.2 1.6 1.1 2.5 2.7 2.7-1.6.2-2.5 1.1-2.7 2.7-.2-1.6-1.1-2.5-2.7-2.7 1.6-.2 2.5-1.1 2.7-2.7Z"/>
+          </svg>
+          <span id="hintLabel">支招</span>
+        </button>
+        <button class="action-btn action-primary" id="restartBtn" type="button" title="重新开始一局">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/>
+            <path d="M19.5 4.5v4.6h-4.6"/>
+          </svg>
+          <span>重开</span>
+        </button>
+      </div>
+
+      <div class="engine-note" id="engineNote">引擎待命 · 选择棋力，落子即战</div>
+    </aside>
+  </main>
+
+  <footer class="page-foot">
+    <span>楚河汉界</span><span class="dot">·</span><span>以弈会友</span><span class="foot-extra"><span class="dot">·</span>落子有声，进退有度</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 玩法说明 -->
+  <dialog class="modal help-modal" id="helpModal" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <button class="modal-close" type="button" data-dialog-close="close" aria-label="关闭玩法说明">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="modal-eyebrow">HOW TO PLAY</p>
+      <h2 class="modal-title" id="helpTitle">行棋须知</h2>
+      <p class="modal-desc help-lead">一方楸枰，九路十行。你执一色，电脑执另一色；红方先行，轮流落子。</p>
+
+      <div class="help-grid">
+        <section class="help-item">
+          <h3><span>一</span>选子与落子</h3>
+          <p>点击己方棋子，棋盘上会亮起可落点；再点光点即可走子。若落点有对方棋子，<em>金色圆环</em>表示可以吃子，直接点击那枚棋子也行。</p>
+        </section>
+        <section class="help-item">
+          <h3><span>二</span>胜负与和棋</h3>
+          <p>将死对方，或令对方无子可动（困毙），即为获胜。将帅不可照面。同一局面出现三次，或六十回合未吃子，判为和棋。</p>
+        </section>
+        <section class="help-item">
+          <h3><span>三</span>悔棋与支招</h3>
+          <p>「悔棋」会退回你上一次落子之前，连同电脑的应手一并撤回；「支招」会在当前局面下给出一手参考，并标出起点与落点。</p>
+        </section>
+        <section class="help-item">
+          <h3><span>四</span>换边与棋力</h3>
+          <p>四档棋力可随时切换，下一手生效。换边会重新开局：执红先行，执黑则让电脑先走。对局中重开需要确认。</p>
+        </section>
+      </div>
+
+      <div class="help-levels" aria-label="四档棋力">
+        <div class="help-level"><strong>入门</strong><small>轻松上手</small></div>
+        <div class="help-level"><strong>棋友</strong><small>稳中求进</small></div>
+        <div class="help-level"><strong>名手</strong><small>步步紧逼</small></div>
+        <div class="help-level"><strong>宗师</strong><small>全力应战</small></div>
+      </div>
+
+      <p class="rule-note">小提示：选中的棋子会微微抬起，可落点悬浮于棋盘之上；吃子时，被吃的棋子会盘旋飞出，随后落子声落定。点「重开」可随时另起一局。</p>
+      <div class="help-actions">
+        <button class="modal-btn primary" type="button" data-dialog-close="close">知道了，落子去</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 确认弹窗 -->
+  <dialog class="modal" id="confirmModal" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <div class="modal-card confirm-card">
+      <p class="modal-eyebrow" id="confirmEyebrow">NEW GAME</p>
+      <h2 class="modal-title" id="confirmTitle">重新开局？</h2>
+      <p class="modal-desc" id="confirmText">当前棋局将被清空。</p>
+      <div class="confirm-actions">
+        <button class="modal-btn" type="button" data-dialog-close="cancel">继续这局</button>
+        <button class="modal-btn primary" type="button" data-dialog-close="confirm" id="confirmOkBtn">重新开局</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 终局弹窗 -->
+  <dialog class="modal" id="resultModal" aria-labelledby="resultTitle" aria-describedby="resultDesc">
+    <div class="modal-card result-card" id="resultCard" data-result="win">
+      <button class="modal-close" type="button" data-dialog-close="close" aria-label="关闭终局结果，回看棋盘">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <p class="modal-eyebrow" id="resultEyebrow">GAME OVER</p>
+      <div class="result-seal" id="resultSeal" aria-hidden="true">胜</div>
+      <h2 class="modal-title" id="resultTitle">妙手胜局</h2>
+      <p class="modal-desc" id="resultDesc">红方将死黑方，这一局，棋高一着。</p>
+      <div class="result-stats">
+        <span class="result-stat" id="resultRounds">共 0 回合</span>
+        <span class="result-stat" id="resultLevel">棋力 · 棋友</span>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn primary" type="button" id="resultAgainBtn" autofocus>再来一局</button>
+        <button class="modal-btn" type="button" data-dialog-close="close">回看棋盘</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script id="xiangqi-engine">
+function createXiangqiEngine() {
+  'use strict';
+
+  const RED = 1;
+  const BLACK = 2;
+  const BLACK_OFFSET = 8;
+  const INF = 1e9;
+  const MATE = 100000;
+  const START_FEN = 'rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR';
+  const RED_NAMES = [null, '帅', '仕', '相', '马', '车', '炮', '兵'];
+  const BLACK_NAMES = [null, '将', '士', '象', '马', '车', '炮', '卒'];
+  const CN_NUM = [null, '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const VALUE = [0, 10000, 200, 200, 400, 900, 450, 100];
+  const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+  /* ------------------------------------------------------------------ *
+   *  棋盘与棋子编码
+   *  0 为空；红方 1..7；黑方 9..15（8 + 1..7）
+   *  类型：1 帅/将、2 仕/士、3 相/象、4 马、5 车、6 炮、7 兵/卒
+   *  行 0 在棋盘顶端（黑方底线），行 9 在底端（红方底线）
+   * ------------------------------------------------------------------ */
+
+  function colorOf(piece) {
+    if (!piece) return 0;
+    return piece < 8 ? RED : BLACK;
+  }
+
+  function typeOf(piece) {
+    return piece & 7;
+  }
+
+  function charToPiece(ch) {
+    const lower = ch.toLowerCase();
+    const type = 'kaehrcp'.indexOf(lower) + 1;
+    if (!type) return 0;
+    return ch === lower ? BLACK_OFFSET + type : type;
+  }
+
+  function pieceToChar(piece) {
+    const type = piece & 7;
+    const ch = '?kaehrcp'[type];
+    return colorOf(piece) === BLACK ? ch : ch.toUpperCase();
+  }
+
+  function fromFen(fen) {
+    const rows = String(fen).trim().split(/\s+/)[0].split('/');
+    if (rows.length !== 10) throw new Error('无效的棋局数据');
+    const board = new Array(90).fill(0);
+    for (let r = 0; r < 10; r++) {
+      let c = 0;
+      for (const ch of rows[r]) {
+        if (ch >= '0' && ch <= '9') {
+          c += Number(ch);
+        } else {
+          const piece = charToPiece(ch);
+          if (!piece || c > 8) throw new Error('无效的棋局数据');
+          board[r * 9 + c] = piece;
+          c++;
+        }
+      }
+      if (c !== 9) throw new Error('无效的棋局数据');
+    }
+    return board;
+  }
+
+  function toFen(board) {
+    const rows = [];
+    for (let r = 0; r < 10; r++) {
+      let row = '';
+      let empty = 0;
+      for (let c = 0; c < 9; c++) {
+        const piece = board[r * 9 + c];
+        if (!piece) {
+          empty++;
+        } else {
+          if (empty) row += empty;
+          empty = 0;
+          row += pieceToChar(piece);
+        }
+      }
+      if (empty) row += empty;
+      rows.push(row);
+    }
+    return rows.join('/');
+  }
+
+  function initialBoard() {
+    return fromFen(START_FEN);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  规则：将军检测、着法生成与合法性过滤
+   * ------------------------------------------------------------------ */
+
+  function inPalace(r, c, color) {
+    if (c < 3 || c > 5) return false;
+    return color === RED ? r >= 7 && r <= 9 : r >= 0 && r <= 2;
+  }
+
+  function inBoard(r, c) {
+    return r >= 0 && r < 10 && c >= 0 && c < 9;
+  }
+
+  function isInCheck(board, color) {
+    let king = -1;
+    const firstRow = color === RED ? 7 : 0;
+    for (let r = firstRow; r < firstRow + 3 && king < 0; r++) {
+      for (let c = 3; c <= 5; c++) {
+        const piece = board[r * 9 + c];
+        if (piece && colorOf(piece) === color && typeOf(piece) === 1) {
+          king = r * 9 + c;
+          break;
+        }
+      }
+    }
+    if (king < 0) return false;
+
+    const kr = (king / 9) | 0;
+    const kc = king % 9;
+    const enemy = color === RED ? BLACK : RED;
+    const off = enemy === BLACK ? BLACK_OFFSET : 0;
+    const enemyKing = 1 + off;
+    const enemyHorse = 4 + off;
+    const enemyRook = 5 + off;
+    const enemyCannon = 6 + off;
+    const enemyPawn = 7 + off;
+
+    // 车、炮、将帅照面
+    const rays = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (const [dr, dc] of rays) {
+      let r = kr + dr;
+      let c = kc + dc;
+      let screens = 0;
+      while (r >= 0 && r < 10 && c >= 0 && c < 9) {
+        const piece = board[r * 9 + c];
+        if (piece) {
+          if (screens === 0) {
+            if (piece === enemyRook) return true;
+            if (piece === enemyKing) {
+              if (dc === 0) return true;
+              if (dr === 0 && Math.abs(c - kc) === 1) return true;
+            }
+            screens = 1;
+          } else {
+            if (piece === enemyCannon) return true;
+            break;
+          }
+        }
+        r += dr;
+        c += dc;
+      }
+    }
+
+    // 马（含蹩马腿）
+    const horseJumps = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+    for (const [dr, dc] of horseJumps) {
+      const ar = kr + dr;
+      const ac = kc + dc;
+      if (!inBoard(ar, ac)) continue;
+      if (board[ar * 9 + ac] !== enemyHorse) continue;
+      let legR = ar;
+      let legC = ac;
+      if (Math.abs(dr) === 2) legR = ar - dr / 2;
+      else legC = ac - dc / 2;
+      if (!board[legR * 9 + legC]) return true;
+    }
+
+    // 兵 / 卒（过河后才可横走）
+    if (color === RED) {
+      if (kr > 0 && board[(kr - 1) * 9 + kc] === enemyPawn) return true;
+      if (kr >= 5) {
+        if (kc > 0 && board[kr * 9 + kc - 1] === enemyPawn) return true;
+        if (kc < 8 && board[kr * 9 + kc + 1] === enemyPawn) return true;
+      }
+    } else {
+      if (kr < 9 && board[(kr + 1) * 9 + kc] === enemyPawn) return true;
+      if (kr <= 4) {
+        if (kc > 0 && board[kr * 9 + kc - 1] === enemyPawn) return true;
+        if (kc < 8 && board[kr * 9 + kc + 1] === enemyPawn) return true;
+      }
+    }
+    return false;
+  }
+
+  function generatePseudoMoves(board, color) {
+    const moves = [];
+    const add = (from, to) => {
+      const target = board[to];
+      if (target && colorOf(target) === color) return;
+      moves.push({ from, to, captured: target });
+    };
+    const pushSlide = (from, r, c, dr, dc) => {
+      let rr = r + dr;
+      let cc = c + dc;
+      while (inBoard(rr, cc)) {
+        const to = rr * 9 + cc;
+        const target = board[to];
+        if (!target) {
+          moves.push({ from, to, captured: 0 });
+        } else {
+          if (colorOf(target) !== color) moves.push({ from, to, captured: target });
+          break;
+        }
+        rr += dr;
+        cc += dc;
+      }
+    };
+    const pushCannon = (from, r, c, dr, dc) => {
+      let rr = r + dr;
+      let cc = c + dc;
+      let jumped = false;
+      while (inBoard(rr, cc)) {
+        const to = rr * 9 + cc;
+        const target = board[to];
+        if (!jumped) {
+          if (!target) moves.push({ from, to, captured: 0 });
+          else jumped = true;
+        } else if (target) {
+          if (colorOf(target) !== color) moves.push({ from, to, captured: target });
+          break;
+        }
+        rr += dr;
+        cc += dc;
+      }
+    };
+
+    for (let from = 0; from < 90; from++) {
+      const piece = board[from];
+      if (!piece || colorOf(piece) !== color) continue;
+      const r = (from / 9) | 0;
+      const c = from % 9;
+      const type = typeOf(piece);
+
+      if (type === 1) {
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const rr = r + dr;
+          const cc = c + dc;
+          if (inPalace(rr, cc, color)) add(from, rr * 9 + cc);
+        }
+      } else if (type === 2) {
+        for (const [dr, dc] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+          const rr = r + dr;
+          const cc = c + dc;
+          if (inPalace(rr, cc, color)) add(from, rr * 9 + cc);
+        }
+      } else if (type === 3) {
+        for (const [dr, dc] of [[-2, -2], [-2, 2], [2, -2], [2, 2]]) {
+          const rr = r + dr;
+          const cc = c + dc;
+          if (!inBoard(rr, cc)) continue;
+          if (color === RED ? rr < 5 : rr > 4) continue;
+          if (board[(r + dr / 2) * 9 + c + dc / 2]) continue;
+          add(from, rr * 9 + cc);
+        }
+      } else if (type === 4) {
+        for (const [dr, dc] of horseJumps) {
+          const rr = r + dr;
+          const cc = c + dc;
+          if (!inBoard(rr, cc)) continue;
+          const legR = Math.abs(dr) === 2 ? r + dr / 2 : r;
+          const legC = Math.abs(dc) === 2 ? c + dc / 2 : c;
+          if (board[legR * 9 + legC]) continue;
+          add(from, rr * 9 + cc);
+        }
+      } else if (type === 5) {
+        for (const [dr, dc] of rays) pushSlide(from, r, c, dr, dc);
+      } else if (type === 6) {
+        for (const [dr, dc] of rays) pushCannon(from, r, c, dr, dc);
+      } else if (type === 7) {
+        const forward = color === RED ? -1 : 1;
+        if (inBoard(r + forward, c)) add(from, (r + forward) * 9 + c);
+        const crossed = color === RED ? r <= 4 : r >= 5;
+        if (crossed) {
+          if (c > 0) add(from, r * 9 + c - 1);
+          if (c < 8) add(from, r * 9 + c + 1);
+        }
+      }
+    }
+    return moves;
+  }
+
+  function legalMoves(board, color) {
+    const pseudo = generatePseudoMoves(board, color);
+    const legal = [];
+    for (let i = 0; i < pseudo.length; i++) {
+      const move = pseudo[i];
+      const moving = board[move.from];
+      const captured = board[move.to];
+      board[move.to] = moving;
+      board[move.from] = 0;
+      if (!isInCheck(board, color)) legal.push(move);
+      board[move.from] = moving;
+      board[move.to] = captured;
+    }
+    return legal;
+  }
+
+  const rays = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const horseJumps = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+
+  function applyMove(board, move) {
+    const captured = board[move.to];
+    board[move.to] = board[move.from];
+    board[move.from] = 0;
+    return captured;
+  }
+
+  function undoMove(board, move, captured) {
+    board[move.from] = board[move.to];
+    board[move.to] = captured;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  中文着法记录（红方汉字数、黑方阿拉伯数）
+   * ------------------------------------------------------------------ */
+
+  function fileLabel(col, color) {
+    return color === RED ? CN_NUM[9 - col] : String(col + 1);
+  }
+
+  function formatMove(board, move, color) {
+    const piece = board[move.from];
+    const type = typeOf(piece);
+    const fr = (move.from / 9) | 0;
+    const fc = move.from % 9;
+    const tr = (move.to / 9) | 0;
+    const tc = move.to % 9;
+    const names = color === RED ? RED_NAMES : BLACK_NAMES;
+    const name = names[type];
+
+    const sameFile = [];
+    for (let r = 0; r < 10; r++) {
+      if (board[r * 9 + fc] === piece) sameFile.push(r);
+    }
+    sameFile.sort((a, b) => (color === RED ? a - b : b - a));
+    const count = sameFile.length;
+    const at = sameFile.indexOf(fr);
+    let head;
+    if (count >= 2 && count <= 3) {
+      const word = count === 2 ? (at === 0 ? '前' : '后') : (at === 0 ? '前' : at === 1 ? '中' : '后');
+      head = word + name;
+    } else if (count > 3 && (at === 0 || at === count - 1)) {
+      head = (at === 0 ? '前' : '后') + name;
+    } else {
+      head = name + fileLabel(fc, color);
+    }
+
+    if (tr === fr) return head + '平' + fileLabel(tc, color);
+    const forward = color === RED ? tr < fr : tr > fr;
+    const action = forward ? '进' : '退';
+    if (type === 2 || type === 3 || type === 4) {
+      return head + action + fileLabel(tc, color);
+    }
+    const steps = Math.abs(tr - fr);
+    return head + action + (color === RED ? CN_NUM[steps] : String(steps));
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  局面评估：子力价值 + 位置价值
+   * ------------------------------------------------------------------ */
+
+  const PST_ROWS = {
+    1: [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 2, 1, 0, 0, 0], [0, 0, 0, 2, 4, 2, 0, 0, 0],
+      [0, 0, 0, 1, 6, 1, 0, 0, 0]
+    ],
+    2: [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 3, 0, 3, 0, 0, 0], [0, 0, 0, 0, 10, 0, 0, 0, 0],
+      [0, 0, 0, 3, 0, 3, 0, 0, 0]
+    ],
+    3: [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 8, 0, 0, 0, 8, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0], [8, 0, 4, 0, 12, 0, 4, 0, 8], [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 4, 0, 0, 0, 4, 0, 0]
+    ],
+    4: [
+      [0, 0, 1, 2, 2, 2, 1, 0, 0], [1, 3, 5, 8, 10, 8, 5, 3, 1], [5, 9, 16, 20, 16, 20, 16, 9, 5],
+      [8, 14, 18, 24, 22, 24, 18, 14, 8], [6, 12, 16, 20, 18, 20, 16, 12, 6], [4, 8, 12, 14, 14, 14, 12, 8, 4],
+      [2, 4, 8, 8, 10, 8, 8, 4, 2], [0, 2, 4, 4, 4, 4, 4, 2, 0], [0, 0, 0, 2, 0, 2, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    5: [
+      [10, 12, 12, 16, 14, 16, 12, 12, 10], [12, 16, 14, 20, 22, 20, 14, 16, 12], [8, 10, 8, 14, 16, 14, 8, 10, 8],
+      [8, 12, 10, 16, 18, 16, 10, 12, 8], [8, 12, 10, 16, 16, 16, 10, 12, 8], [8, 12, 10, 16, 16, 16, 10, 12, 8],
+      [4, 8, 6, 12, 12, 12, 6, 8, 4], [2, 6, 6, 10, 10, 10, 6, 6, 2], [4, 2, 6, 10, 8, 10, 6, 2, 4],
+      [-2, 6, 4, 10, 8, 10, 4, 6, -2]
+    ],
+    6: [
+      [4, 4, 0, -6, -8, -6, 0, 4, 4], [2, 2, 0, -2, -10, -2, 0, 2, 2], [2, 2, 0, -6, -6, -6, 0, 2, 2],
+      [0, 0, 0, 2, 6, 2, 0, 0, 0], [0, 0, 0, 2, 6, 2, 0, 0, 0], [-2, 0, 2, 2, 4, 2, 2, 0, -2],
+      [0, 0, 2, 2, 4, 2, 2, 0, 0], [2, 0, 6, 6, 8, 6, 6, 0, 2], [0, 2, 4, 6, 6, 6, 4, 2, 0],
+      [0, 0, 2, 6, 6, 6, 2, 0, 0]
+    ],
+    7: [
+      [4, 6, 8, 10, 12, 10, 8, 6, 4], [18, 24, 32, 38, 42, 38, 32, 24, 18], [26, 32, 40, 48, 52, 48, 40, 32, 26],
+      [22, 28, 36, 44, 48, 44, 36, 28, 22], [14, 20, 26, 32, 36, 32, 26, 20, 14], [0, 0, 4, 0, 6, 0, 4, 0, 0],
+      [0, 0, 2, 0, 4, 0, 2, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ]
+  };
+  const PST = {};
+  for (const key of Object.keys(PST_ROWS)) PST[key] = PST_ROWS[key].flat();
+
+  function evaluateRed(board) {
+    let score = 0;
+    for (let i = 0; i < 90; i++) {
+      const piece = board[i];
+      if (!piece) continue;
+      const red = piece < 8;
+      const type = piece & 7;
+      const r = (i / 9) | 0;
+      const idx = red ? i : (9 - r) * 9 + (i % 9);
+      const value = VALUE[type] + PST[type][idx];
+      score += red ? value : -value;
+    }
+    return score;
+  }
+
+  function evalFor(board, color) {
+    const red = evaluateRed(board);
+    return color === RED ? red : -red;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  搜索：迭代加深 +  alphabeta + 静态搜索（吃子延伸）
+   * ------------------------------------------------------------------ */
+
+  const TIMEOUT = { timeout: true };
+  const HISTORY = new Int32Array(8100);
+  const LEVEL_CONFIG = {
+    1: { timeMs: 400, maxDepth: 1, useQ: false },
+    2: { timeMs: 900, maxDepth: 2, useQ: true },
+    3: { timeMs: 1400, maxDepth: 4, useQ: true },
+    4: { timeMs: 2800, maxDepth: 6, useQ: true }
+  };
+  let nodes = 0;
+  let deadline = 0;
+
+  function tick() {
+    nodes++;
+    if ((nodes & 1023) === 0 && clock() >= deadline) throw TIMEOUT;
+  }
+
+  function pieceValue(piece) {
+    return piece ? VALUE[piece & 7] : 0;
+  }
+
+  function orderMoves(board, moves, preferred) {
+    for (let i = 0; i < moves.length; i++) {
+      const move = moves[i];
+      if (preferred && move.from === preferred.from && move.to === preferred.to) {
+        move._score = 1e9;
+      } else if (move.captured) {
+        move._score = 500000 + pieceValue(move.captured) * 32 - pieceValue(board[move.from]);
+      } else {
+        move._score = HISTORY[move.from * 90 + move.to];
+      }
+    }
+    moves.sort((a, b) => b._score - a._score);
+  }
+
+  function quiesce(board, side, alpha, beta, ply, qdepth) {
+    tick();
+    const checked = isInCheck(board, side);
+
+    if (!checked) {
+      const stand = evalFor(board, side);
+      if (stand >= beta) return beta;
+      if (stand > alpha) alpha = stand;
+      if (qdepth >= 4) return alpha;
+      const all = legalMoves(board, side);
+      const captures = [];
+      for (const move of all) if (move.captured) captures.push(move);
+      if (!captures.length) return alpha;
+      orderMoves(board, captures, null);
+      for (const move of captures) {
+        const captured = applyMove(board, move);
+        const score = -quiesce(board, 3 - side, -beta, -alpha, ply + 1, qdepth + 1);
+        undoMove(board, move, captured);
+        if (score >= beta) return beta;
+        if (score > alpha) alpha = score;
+      }
+      return alpha;
+    }
+
+    if (qdepth >= 3) return evalFor(board, side);
+    const replies = legalMoves(board, side);
+    if (!replies.length) return -MATE + ply;
+    orderMoves(board, replies, null);
+    for (const move of replies) {
+      const captured = applyMove(board, move);
+      const score = -quiesce(board, 3 - side, -beta, -alpha, ply + 1, qdepth + 1);
+      undoMove(board, move, captured);
+      if (score >= beta) return beta;
+      if (score > alpha) alpha = score;
+    }
+    return alpha;
+  }
+
+  function negamax(board, side, depth, alpha, beta, ply, useQ) {
+    tick();
+    if (depth <= 0) {
+      return useQ ? quiesce(board, side, alpha, beta, ply, 0) : evalFor(board, side);
+    }
+    const moves = legalMoves(board, side);
+    if (!moves.length) return -MATE + ply;
+    orderMoves(board, moves, null);
+    for (const move of moves) {
+      const captured = applyMove(board, move);
+      const score = -negamax(board, 3 - side, depth - 1, -beta, -alpha, ply + 1, useQ);
+      undoMove(board, move, captured);
+      if (score >= beta) {
+        if (!move.captured) HISTORY[move.from * 90 + move.to] += depth * depth;
+        return beta;
+      }
+      if (score > alpha) alpha = score;
+    }
+    return alpha;
+  }
+
+  function searchBest(work, color, maxDepth, useQ) {
+    const rootMoves = legalMoves(work, color);
+    if (!rootMoves.length) return { move: null, score: -MATE, depth: 0 };
+    orderMoves(work, rootMoves, null);
+    let bestMove = rootMoves[0];
+    let bestScore = -INF;
+    let completedDepth = 0;
+    let previousBest = null;
+
+    for (let depth = 1; depth <= maxDepth; depth++) {
+      orderMoves(work, rootMoves, previousBest);
+      let alpha = -INF;
+      let localBest = null;
+      let localScore = -INF;
+      let completed = false;
+      try {
+        for (const move of rootMoves) {
+          const captured = applyMove(work, move);
+          let score;
+          try {
+            score = -negamax(work, 3 - color, depth - 1, -INF, -alpha, 1, useQ);
+          } finally {
+            undoMove(work, move, captured);
+          }
+          if (score > localScore) {
+            localScore = score;
+            localBest = move;
+          }
+          if (score > alpha) alpha = score;
+        }
+        completed = true;
+      } catch (err) {
+        if (err !== TIMEOUT) throw err;
+      }
+      if (completed && localBest) {
+        bestMove = localBest;
+        bestScore = localScore;
+        completedDepth = depth;
+        previousBest = localBest;
+        if (bestScore > MATE - 2000) break;
+      } else {
+        break;
+      }
+      if (clock() >= deadline - 15) break;
+    }
+    return { move: bestMove, score: bestScore, depth: completedDepth };
+  }
+
+  function pickSoftMove(work, color, level) {
+    const rootMoves = legalMoves(work, color);
+    if (!rootMoves.length) return { move: null, score: -MATE, depth: 0 };
+    for (let i = rootMoves.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rootMoves[i], rootMoves[j]] = [rootMoves[j], rootMoves[i]];
+    }
+    const depth = level === 1 ? 1 : 2;
+    const scored = [];
+    for (const move of rootMoves) {
+      if (clock() >= deadline) break;
+      const captured = applyMove(work, move);
+      let score;
+      try {
+        score = -negamax(work, 3 - color, depth - 1, -INF, INF, 1, level >= 2);
+      } catch (err) {
+        if (err === TIMEOUT) break;
+        throw err;
+      }
+      undoMove(work, move, captured);
+      scored.push({ move, score });
+    }
+    if (!scored.length) {
+      return { move: { from: rootMoves[0].from, to: rootMoves[0].to, captured: rootMoves[0].captured }, score: 0, depth: 0 };
+    }
+    const noise = level === 1 ? 55 : 16;
+    for (const item of scored) item.sortScore = item.score + (Math.random() * 2 - 1) * noise;
+    scored.sort((a, b) => b.sortScore - a.sortScore);
+    const rawBest = Math.max(...scored.map((item) => item.score));
+    const r = Math.random();
+    let pick = 0;
+    if (level === 1) {
+      const cuts = [0.48, 0.75, 0.91];
+      pick = r < cuts[0] ? 0 : r < cuts[1] ? 1 : r < cuts[2] ? 2 : 3;
+    } else {
+      pick = r < 0.75 ? 0 : r < 0.94 ? 1 : 2;
+    }
+    pick = Math.min(pick, scored.length - 1);
+    if (level >= 2 && scored[pick].score < rawBest - 35) pick = 0;
+    const chosen = scored[pick];
+    return { move: chosen.move, score: chosen.score, depth };
+  }
+
+  function findBestMove(board, color, level, timeOverride) {
+    const lv = Math.max(1, Math.min(4, parseInt(level, 10) || 2));
+    const cfg = LEVEL_CONFIG[lv];
+    const budget = timeOverride > 0 ? timeOverride : cfg.timeMs;
+    const started = clock();
+    nodes = 0;
+    deadline = started + budget;
+    HISTORY.fill(0);
+    const work = board.slice();
+    let result;
+    if (lv <= 2) {
+      result = pickSoftMove(work, color, lv);
+    } else {
+      result = searchBest(work, color, cfg.maxDepth, cfg.useQ);
+    }
+    if (!result || !result.move) return null;
+    return {
+      move: { from: result.move.from, to: result.move.to, captured: result.move.captured },
+      score: result.score,
+      depth: result.depth,
+      nodes,
+      timeMs: Math.round((clock() - started) * 10) / 10,
+      level: lv
+    };
+  }
+
+  return {
+    RED,
+    BLACK,
+    START_FEN,
+    VALUE,
+    RED_NAMES: RED_NAMES.slice(),
+    BLACK_NAMES: BLACK_NAMES.slice(),
+    colorOf,
+    typeOf,
+    fromFen,
+    toFen,
+    initialBoard,
+    isInCheck,
+    generateMoves: generatePseudoMoves,
+    legalMoves,
+    applyMove,
+    undoMove,
+    evaluateRed,
+    evaluateFor: evalFor,
+    formatMove,
+    findBestMove
+  };
+}
+  </script>
+  <script id="xiangqi-app">
+(() => {
+  'use strict';
+
+  const engine = createXiangqiEngine();
+  const RED = engine.RED;
+  const BLACK = engine.BLACK;
+  const LEVELS = {
+    1: { name: '入门' },
+    2: { name: '棋友' },
+    3: { name: '名手' },
+    4: { name: '宗师' }
+  };
+  const reduceMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)');
+  const byId = (id) => document.getElementById(id);
+
+  const els = {
+    soundBtn: byId('soundBtn'),
+    helpBtn: byId('helpBtn'),
+    playerCard: byId('playerCard'),
+    aiCard: byId('aiCard'),
+    turnStatus: byId('turnStatus'),
+    turnStamp: byId('turnStamp'),
+    statusTitle: byId('statusTitle'),
+    statusSub: byId('statusSub'),
+    playerSideTag: byId('playerSideTag'),
+    aiLevelTag: byId('aiLevelTag'),
+    aiSideTag: byId('aiSideTag'),
+    boardScene: byId('boardScene'),
+    boardSurface: byId('boardSurface'),
+    riverLeft: byId('riverLeft'),
+    riverRight: byId('riverRight'),
+    markerArt: byId('markerArt'),
+    fxLayer: byId('fxLayer'),
+    markerLayer: byId('markerLayer'),
+    hitLayer: byId('hitLayer'),
+    pieceLayer: byId('pieceLayer'),
+    levelGrid: byId('levelGrid'),
+    sideRed: byId('sideRed'),
+    sideBlack: byId('sideBlack'),
+    moveCount: byId('moveCount'),
+    moves: byId('moves'),
+    movesEmpty: byId('movesEmpty'),
+    movesList: byId('movesList'),
+    undoBtn: byId('undoBtn'),
+    hintBtn: byId('hintBtn'),
+    hintLabel: byId('hintLabel'),
+    restartBtn: byId('restartBtn'),
+    engineNote: byId('engineNote'),
+    toast: byId('toast'),
+    helpModal: byId('helpModal'),
+    confirmModal: byId('confirmModal'),
+    confirmEyebrow: byId('confirmEyebrow'),
+    confirmTitle: byId('confirmTitle'),
+    confirmText: byId('confirmText'),
+    confirmOkBtn: byId('confirmOkBtn'),
+    resultModal: byId('resultModal'),
+    resultCard: byId('resultCard'),
+    resultEyebrow: byId('resultEyebrow'),
+    resultSeal: byId('resultSeal'),
+    resultTitle: byId('resultTitle'),
+    resultDesc: byId('resultDesc'),
+    resultRounds: byId('resultRounds'),
+    resultLevel: byId('resultLevel'),
+    resultAgainBtn: byId('resultAgainBtn')
+  };
+
+  const state = {
+    board: engine.initialBoard(),
+    turn: RED,
+    playerColor: RED,
+    level: 2,
+    status: 'playing',
+    selected: null,
+    legalTargets: [],
+    currentMoves: [],
+    history: [],
+    hint: null,
+    hintLoading: false,
+    lastEngine: null,
+    result: null,
+    resultNoticePending: false,
+    inCheck: false,
+    checkedKing: -1,
+    positionCounts: new Map(),
+    noCapturePlies: 0,
+    epoch: 0,
+    soundOn: true,
+    pieceEls: new Map(),
+    hitEls: new Map()
+  };
+
+  let aiSeq = 0;
+  let hintSeq = 0;
+  let aiRequestSeq = 0;
+  let toastTimer = 0;
+  let searchWorker = null;
+  let searchWorkerUrl = '';
+  let pendingSearches = new Map();
+  let missingMoveWarned = false;
+  const prefersReduced = () => !!(reduceMotion && reduceMotion.matches);
+
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const sideLabel = (color) => (color === RED ? '红方' : '黑方');
+  const sideMark = (color) => (color === RED ? '红' : '黑');
+  const colorClass = (color) => (color === RED ? 'red' : 'black');
+  const namesFor = (color) => (color === RED ? engine.RED_NAMES : engine.BLACK_NAMES);
+  const pieceName = (piece) => namesFor(engine.colorOf(piece))[engine.typeOf(piece)];
+
+  function findKingIndex(board, color) {
+    const king = color === RED ? 1 : 9;
+    const firstRow = color === RED ? 7 : 0;
+    for (let r = firstRow; r < firstRow + 3; r++) {
+      for (let c = 3; c <= 5; c++) {
+        if (board[r * 9 + c] === king) return r * 9 + c;
+      }
+    }
+    return -1;
+  }
+
+  function isFlipped() {
+    return state.playerColor === BLACK;
+  }
+
+  function viewOf(index) {
+    const row = Math.floor(index / 9);
+    const col = index % 9;
+    return isFlipped() ? { row: 9 - row, col: 8 - col } : { row, col };
+  }
+
+  function positionKey(board, turn) {
+    return board.join('') + ':' + turn;
+  }
+
+  function wordForReason(reason, short) {
+    if (reason === 'checkmate') return '将死';
+    if (reason === 'stalemate') return '困毙';
+    if (reason === 'repetition') return short ? '三次重复' : '三次重复局面';
+    if (reason === 'no-capture') return short ? '六十回合未吃子' : '六十回合未吃子';
+    return '';
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  棋盘绘制
+   * ------------------------------------------------------------------ */
+
+  function buildMarkerArt() {
+    const points = [
+      [1, 2], [7, 2], [1, 7], [7, 7],
+      [0, 3], [2, 3], [4, 3], [6, 3], [8, 3],
+      [0, 6], [2, 6], [4, 6], [6, 6], [8, 6]
+    ];
+    const off = 13;
+    const len = 26;
+    let d = '';
+    for (const [col, row] of points) {
+      const x = 60 + col * 100;
+      const y = 60 + row * 100;
+      if (col > 0 && row > 0) d += `M${x - off - len} ${y - off}H${x - off}V${y - off - len}`;
+      if (col < 8 && row > 0) d += `M${x + off + len} ${y - off}H${x + off}V${y - off - len}`;
+      if (col > 0 && row < 9) d += `M${x - off - len} ${y + off}H${x - off}V${y + off + len}`;
+      if (col < 8 && row < 9) d += `M${x + off + len} ${y + off}H${x + off}V${y + off + len}`;
+    }
+    els.markerArt.setAttribute('d', d);
+  }
+
+  function renderRiverLabels() {
+    els.riverLeft.textContent = isFlipped() ? '汉 界' : '楚 河';
+    els.riverRight.textContent = isFlipped() ? '楚 河' : '汉 界';
+  }
+
+  function createHitSquares() {
+    els.hitLayer.innerHTML = '';
+    state.hitEls.clear();
+    const fragment = document.createDocumentFragment();
+    for (let idx = 0; idx < 90; idx++) {
+      const view = viewOf(idx);
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'hit';
+      node.dataset.idx = String(idx);
+      node.tabIndex = -1;
+      node.setAttribute('aria-hidden', 'true');
+      node.style.setProperty('--col', view.col);
+      node.style.setProperty('--row', view.row);
+      node.addEventListener('click', (event) => {
+        event.stopPropagation();
+        onSquareClick(idx);
+      });
+      fragment.appendChild(node);
+      state.hitEls.set(idx, node);
+    }
+    els.hitLayer.appendChild(fragment);
+    applyHitTargets();
+  }
+
+  function renderPieces() {
+    els.pieceLayer.innerHTML = '';
+    state.pieceEls.clear();
+    const fragment = document.createDocumentFragment();
+    for (let idx = 0; idx < 90; idx++) {
+      const piece = state.board[idx];
+      if (!piece) continue;
+      const color = engine.colorOf(piece);
+      const type = engine.typeOf(piece);
+      const view = viewOf(idx);
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'piece ' + colorClass(color);
+      node.dataset.idx = String(idx);
+      node.dataset.color = colorClass(color);
+      node.dataset.type = String(type);
+      node.style.setProperty('--col', view.col);
+      node.style.setProperty('--row', view.row);
+      node.setAttribute('aria-label', `${sideLabel(color)}${namesFor(color)[type]}，第${Math.floor(idx / 9) + 1}行第${idx % 9 + 1}列`);
+      node.setAttribute('aria-pressed', 'false');
+
+      const shadow = document.createElement('span');
+      shadow.className = 'piece-shadow';
+      shadow.setAttribute('aria-hidden', 'true');
+      const body = document.createElement('span');
+      body.className = 'piece-body';
+      body.setAttribute('aria-hidden', 'true');
+      for (let layer = 0; layer <= 10; layer++) {
+        const edge = document.createElement('span');
+        edge.className = 'edge';
+        edge.style.setProperty('--layer', String(layer));
+        edge.style.setProperty('--shade', ((10 - layer) * 0.034).toFixed(3));
+        body.appendChild(edge);
+      }
+      const face = document.createElement('span');
+      face.className = 'piece-face';
+      const glyph = document.createElement('span');
+      glyph.className = 'piece-glyph';
+      glyph.textContent = namesFor(color)[type];
+      face.appendChild(glyph);
+      body.appendChild(face);
+      node.appendChild(shadow);
+      node.appendChild(body);
+      node.addEventListener('click', (event) => {
+        event.stopPropagation();
+        onSquareClick(idx);
+      });
+      fragment.appendChild(node);
+      state.pieceEls.set(idx, node);
+    }
+    els.pieceLayer.appendChild(fragment);
+    applyPieceStates();
+  }
+
+  function applyPieceStates() {
+    const playerTurn = state.status === 'playing' && state.turn === state.playerColor;
+    for (const [idx, node] of state.pieceEls) {
+      const isMine = engine.colorOf(state.board[idx]) === state.playerColor;
+      node.classList.toggle('is-mine', playerTurn && isMine);
+      node.classList.toggle('is-selected', state.selected === idx);
+      node.classList.toggle('is-check', state.inCheck && idx === state.checkedKing);
+      node.tabIndex = playerTurn && state.selected === null ? 0 : -1;
+      node.setAttribute('aria-pressed', String(state.selected === idx));
+    }
+  }
+
+  function applyHitTargets() {
+    const targets = new Map();
+    for (const move of state.legalTargets) targets.set(move.to, move);
+    for (const [idx, node] of state.hitEls) {
+      const move = targets.get(idx);
+      node.classList.toggle('is-target', !!move);
+      if (move) {
+        node.tabIndex = 0;
+        node.removeAttribute('aria-hidden');
+        const label = move.captured
+          ? `吃掉${sideLabel(engine.colorOf(move.captured))}${pieceName(move.captured)}`
+          : `走到第${Math.floor(idx / 9) + 1}行第${idx % 9 + 1}列`;
+        node.setAttribute('aria-label', label);
+      } else {
+        node.tabIndex = -1;
+        node.setAttribute('aria-hidden', 'true');
+        node.removeAttribute('aria-label');
+      }
+    }
+  }
+
+  function addMarker(className, index) {
+    const view = viewOf(index);
+    const marker = document.createElement('div');
+    marker.className = 'marker ' + className;
+    marker.style.setProperty('--col', view.col);
+    marker.style.setProperty('--row', view.row);
+    els.markerLayer.appendChild(marker);
+    return marker;
+  }
+
+  function renderMarkers() {
+    els.markerLayer.innerHTML = '';
+    if (state.history.length) {
+      const last = state.history[state.history.length - 1];
+      addMarker('last-from', last.from);
+      addMarker('last-to', last.to);
+    }
+    if (state.hint) {
+      addMarker('hint-from', state.hint.from);
+      addMarker('hint-to', state.hint.to);
+    }
+    if (state.selected !== null) {
+      addMarker('selected', state.selected);
+      for (const move of state.legalTargets) {
+        addMarker(move.captured ? 'target-capture' : 'target-dot', move.to);
+      }
+    }
+    if (state.inCheck && state.checkedKing >= 0) addMarker('check', state.checkedKing);
+  }
+
+  function renderMoves() {
+    const total = state.history.length;
+    els.moveCount.textContent = total + ' 着';
+    if (!total) {
+      els.movesEmpty.hidden = false;
+      els.movesList.innerHTML = '';
+      return;
+    }
+    els.movesEmpty.hidden = true;
+    const rows = Math.ceil(total / 2);
+    const fragment = document.createDocumentFragment();
+    for (let row = 0; row < rows; row++) {
+      const li = document.createElement('li');
+      li.className = 'move-row';
+      const no = document.createElement('span');
+      no.className = 'move-no';
+      no.textContent = String(row + 1).padStart(2, '0');
+      li.appendChild(no);
+      for (let col = 0; col < 2; col++) {
+        const entry = state.history[row * 2 + col];
+        const cell = document.createElement('span');
+        cell.className = 'move ' + (col === 0 ? 'red' : 'black');
+        if (!entry) {
+          cell.classList.add('is-missing');
+          cell.textContent = '…';
+        } else {
+          cell.textContent = entry.notation;
+          if (row * 2 + col === total - 1) cell.classList.add('is-last');
+        }
+        li.appendChild(cell);
+      }
+      fragment.appendChild(li);
+    }
+    els.movesList.innerHTML = '';
+    els.movesList.appendChild(fragment);
+    els.moves.scrollTop = els.moves.scrollHeight;
+  }
+
+  function renderAll() {
+    renderRiverLabels();
+    createHitSquares();
+    renderPieces();
+    renderMarkers();
+    renderMoves();
+    updateUI();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  状态栏与控制按钮
+   * ------------------------------------------------------------------ */
+
+  function currentStatusCopy() {
+    const level = LEVELS[state.level];
+    if (state.status === 'over') {
+      let sub = '本局终了';
+      if (state.result) {
+        if (state.result.winner === null) sub = '和棋 · ' + wordForReason(state.result.reason, true);
+        else sub = sideLabel(state.result.winner) + '胜 · ' + wordForReason(state.result.reason, true);
+      }
+      return { stamp: '终', tone: 'over', title: '对局结束', sub };
+    }
+    const side = state.turn;
+    const tone = colorClass(side);
+    if (state.status === 'thinking') {
+      return {
+        stamp: sideMark(side),
+        tone,
+        title: '电脑思考中',
+        sub: state.inCheck ? `${sideLabel(side)}被将军 · 正在解围` : `${level.name}推演中 · 请稍候`
+      };
+    }
+    if (state.status === 'animating') {
+      return {
+        stamp: sideMark(side),
+        tone,
+        title: state.turn === state.playerColor ? '落子中' : '电脑落子',
+        sub: `${sideLabel(side)}行棋`
+      };
+    }
+    if (state.inCheck) {
+      return {
+        stamp: sideMark(side),
+        tone,
+        title: '将军！请应将',
+        sub: `${sideLabel(side)}被将军 · 快解围`
+      };
+    }
+    return {
+      stamp: sideMark(side),
+      tone,
+      title: '轮到你落子',
+      sub: state.history.length === 0 ? `${sideLabel(side)}先行 · 点选棋子` : '点选棋子，再点落点'
+    };
+  }
+
+  function updateEngineNote() {
+    const live = state.status === 'thinking' || state.hintLoading;
+    els.engineNote.classList.toggle('is-live', live);
+    let text = '';
+    if (state.status === 'thinking') {
+      text = `引擎推演中 · ${LEVELS[state.level].name}`;
+    } else if (state.hintLoading) {
+      text = '正在推演参考着法…';
+    } else if (state.status === 'animating') {
+      text = state.turn === state.playerColor ? '落子中…' : '电脑落子中…';
+    } else if (state.hint) {
+      text = `参考着法：${state.hint.notation} · 已在棋盘标出`;
+    } else if (state.lastEngine) {
+      const info = state.lastEngine;
+      const depth = info.depth > 0 ? `深度 ${info.depth}` : '快速推演';
+      const seconds = (Math.max(0, Number(info.timeMs) || 0) / 1000).toFixed(1);
+      const nodes = Number(info.nodes || 0).toLocaleString('zh-CN');
+      text = `${LEVELS[info.level] ? LEVELS[info.level].name : ''} · ${depth} · ${nodes} 个局面 · ${seconds} 秒`;
+    } else if (state.status === 'over' && state.result) {
+      text = `本局终了 · ${wordForReason(state.result.reason, false)}`;
+    } else if (state.history.length === 0) {
+      text = '引擎待命 · 选择棋力，落子即战';
+    } else {
+      text = '引擎待命 · 等你落子';
+    }
+    els.engineNote.textContent = text;
+  }
+
+  function updateUI() {
+    const level = LEVELS[state.level];
+    const playerSide = state.playerColor;
+    const aiColor = 3 - playerSide;
+    const checkedSide = state.inCheck ? state.turn : 0;
+    const activeSide = state.status === 'over' ? 0 : state.turn;
+
+    els.playerSideTag.textContent = sideLabel(playerSide);
+    els.aiSideTag.textContent = sideLabel(aiColor);
+    els.aiLevelTag.textContent = level.name;
+
+    els.playerCard.classList.toggle('is-active', activeSide === playerSide);
+    els.aiCard.classList.toggle('is-active', activeSide === aiColor);
+    els.playerCard.classList.toggle('is-checked', checkedSide === playerSide);
+    els.aiCard.classList.toggle('is-checked', checkedSide === aiColor);
+
+    const copy = currentStatusCopy();
+    els.turnStamp.textContent = copy.stamp;
+    els.turnStamp.classList.toggle('is-black', copy.tone === 'black');
+    els.turnStamp.classList.toggle('is-over', copy.tone === 'over');
+    els.turnStatus.classList.toggle('is-thinking', state.status === 'thinking');
+    els.turnStatus.classList.toggle('is-check', state.inCheck && state.status !== 'over');
+    els.statusTitle.textContent = copy.title;
+    els.statusSub.textContent = copy.sub;
+
+    for (const button of els.levelGrid.querySelectorAll('.level-card')) {
+      const active = Number(button.dataset.level) === state.level;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+    const flipped = isFlipped();
+    els.sideRed.classList.toggle('is-active', !flipped);
+    els.sideBlack.classList.toggle('is-active', flipped);
+    els.sideRed.setAttribute('aria-pressed', String(!flipped));
+    els.sideBlack.setAttribute('aria-pressed', String(flipped));
+
+    const canUndoNow = canUndo();
+    els.undoBtn.disabled = !canUndoNow;
+    const hintAvailable = state.status === 'playing' && state.turn === state.playerColor;
+    els.hintBtn.disabled = !hintAvailable || state.hintLoading;
+    els.hintBtn.classList.toggle('is-loading', state.hintLoading);
+    els.hintLabel.textContent = state.hintLoading ? '推演中' : '支招';
+
+    updateEngineNote();
+  }
+
+  function canUndo() {
+    if (state.status === 'thinking' || state.status === 'animating') return false;
+    return state.history.some((entry) => entry.side === state.playerColor);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  弹窗、提示与音效
+   * ------------------------------------------------------------------ */
+
+  function showToast(text, duration = 2400) {
+    window.clearTimeout(toastTimer);
+    els.toast.textContent = text;
+    els.toast.classList.add('is-visible');
+    toastTimer = window.setTimeout(() => els.toast.classList.remove('is-visible'), duration);
+  }
+
+  function syncModalState() {
+    const anyOpen = Array.from(document.querySelectorAll('dialog')).some((dialog) => dialog.open);
+    document.body.classList.toggle('has-modal', anyOpen);
+  }
+
+  function openDialog(dialog) {
+    if (dialog.open) return;
+    dialog.showModal();
+    syncModalState();
+  }
+
+  function closeAllDialogs() {
+    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close('auto');
+    syncModalState();
+  }
+
+  function askConfirm(options) {
+    return new Promise((resolve) => {
+      els.confirmEyebrow.textContent = options.eyebrow || 'NEW GAME';
+      els.confirmTitle.textContent = options.title;
+      els.confirmText.textContent = options.text;
+      els.confirmOkBtn.textContent = options.confirmLabel || '确定';
+      const onClose = () => {
+        els.confirmModal.removeEventListener('close', onClose);
+        resolve(els.confirmModal.returnValue === 'confirm');
+      };
+      els.confirmModal.addEventListener('close', onClose);
+      openDialog(els.confirmModal);
+    });
+  }
+
+  function maybeAutoShowResult() {
+    if (state.status !== 'over' || !state.result || !state.resultNoticePending) return;
+    if (document.querySelector('dialog[open]')) return;
+    showResultModal();
+  }
+
+  function showResultModal() {
+    const result = state.result;
+    if (!result) return;
+    const playerSide = state.playerColor;
+    const playerWon = result.winner === playerSide;
+    const loser = result.winner === null ? 0 : 3 - result.winner;
+    const rounds = Math.ceil(state.history.length / 2);
+    const level = LEVELS[state.level];
+    let kind = 'win';
+    let seal = '胜';
+    let eyebrow = 'VICTORY · 妙手胜局';
+    let title = '妙手胜局';
+    let desc = '';
+
+    if (result.winner === null) {
+      kind = 'draw';
+      seal = '和';
+      eyebrow = 'DRAW · 平分秋色';
+      title = '平分秋色';
+      desc = result.reason === 'repetition'
+        ? '同一局面三次出现，双方握手言和。'
+        : '六十回合未分胜负，此局作和。';
+    } else if (playerWon) {
+      if (result.reason === 'checkmate') {
+        desc = `${sideLabel(playerSide)}将死${sideLabel(loser)}，这一局，棋高一着。`;
+      } else {
+        desc = `${sideLabel(loser)}无子可动，困毙而负。这一局，你赢得干净。`;
+      }
+    } else {
+      kind = 'lose';
+      seal = '负';
+      eyebrow = 'DEFEAT · 惜败一着';
+      title = '惜败一着';
+      if (result.reason === 'checkmate') {
+        desc = `${sideLabel(loser)}将死${sideLabel(playerSide)}。胜负乃兵家常事，再来一局？`;
+      } else {
+        desc = `${sideLabel(playerSide)}无子可动，困毙而负。再来一局，讨回场子。`;
+      }
+    }
+
+    els.resultCard.classList.remove('is-win', 'is-loss', 'is-draw');
+    els.resultCard.classList.add('is-' + kind);
+    els.resultCard.dataset.result = kind;
+    els.resultEyebrow.textContent = eyebrow;
+    els.resultSeal.textContent = seal;
+    els.resultTitle.textContent = title;
+    els.resultDesc.textContent = desc;
+    els.resultRounds.textContent = `共 ${rounds} 回合`;
+    els.resultLevel.textContent = `棋力 · ${level.name} · 执${playerSide === RED ? '红' : '黑'}`;
+    openDialog(els.resultModal);
+    playSound(kind === 'win' ? 'win' : kind === 'lose' ? 'lose' : 'draw');
+  }
+
+  function scheduleResultModal(epoch) {
+    if (!state.resultNoticePending) return;
+    window.setTimeout(() => {
+      if (epoch !== state.epoch) return;
+      maybeAutoShowResult();
+    }, prefersReduced() ? 160 : 560);
+  }
+
+  /* ---------- 音效 ---------- */
+
+  let audioCtx = null;
+  let noiseBuffer = null;
+
+  function getAudio() {
+    if (!state.soundOn) return null;
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return null;
+    try {
+      if (!audioCtx) audioCtx = new AudioCtor();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function tone(ctx, options) {
+    const start = options.start || 0;
+    const duration = options.duration || 0.12;
+    const gain = options.gain || 0.05;
+    const attack = options.attack || 0.006;
+    const t0 = ctx.currentTime + start;
+    const osc = ctx.createOscillator();
+    const amp = ctx.createGain();
+    osc.type = options.type || 'sine';
+    osc.frequency.setValueAtTime(Math.max(20, options.freq), t0);
+    if (options.end) osc.frequency.exponentialRampToValueAtTime(Math.max(20, options.end), t0 + duration);
+    amp.gain.setValueAtTime(0.0001, t0);
+    amp.gain.exponentialRampToValueAtTime(gain, t0 + attack);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(amp).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.04);
+  }
+
+  function noiseHit(ctx, options) {
+    if (!noiseBuffer) {
+      const length = Math.floor(ctx.sampleRate * 0.5);
+      noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    const start = options.start || 0;
+    const duration = options.duration || 0.05;
+    const t0 = ctx.currentTime + start;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = options.type || 'bandpass';
+    filter.frequency.setValueAtTime(options.freq || 1400, t0);
+    filter.Q.setValueAtTime(options.q || 1, t0);
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(options.gain || 0.06, t0);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    src.connect(filter).connect(amp).connect(ctx.destination);
+    src.start(t0, Math.random() * 0.16);
+    src.stop(t0 + duration + 0.03);
+  }
+
+  function playSound(name) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    try {
+      if (name === 'select') {
+        tone(ctx, { freq: 720, end: 560, type: 'triangle', duration: 0.055, gain: 0.02 });
+      } else if (name === 'move') {
+        noiseHit(ctx, { freq: 1500, q: 1.3, duration: 0.04, gain: 0.085 });
+        tone(ctx, { freq: 185, end: 92, type: 'sine', duration: 0.11, gain: 0.1 });
+        tone(ctx, { freq: 460, end: 300, type: 'triangle', duration: 0.05, gain: 0.018, start: 0.008 });
+      } else if (name === 'capture') {
+        noiseHit(ctx, { freq: 820, q: 0.9, duration: 0.11, gain: 0.16 });
+        noiseHit(ctx, { freq: 2400, q: 1.2, duration: 0.035, gain: 0.065 });
+        tone(ctx, { freq: 168, end: 58, type: 'sine', duration: 0.22, gain: 0.23 });
+        tone(ctx, { freq: 520, end: 230, type: 'triangle', duration: 0.085, gain: 0.055 });
+      } else if (name === 'check') {
+        tone(ctx, { freq: 740, type: 'triangle', duration: 0.34, gain: 0.05 });
+        tone(ctx, { freq: 1110, type: 'triangle', duration: 0.42, gain: 0.042, start: 0.11 });
+        tone(ctx, { freq: 370, type: 'sine', duration: 0.4, gain: 0.035, start: 0.04 });
+      } else if (name === 'hint') {
+        tone(ctx, { freq: 660, type: 'sine', duration: 0.26, gain: 0.04 });
+        tone(ctx, { freq: 990, type: 'sine', duration: 0.36, gain: 0.035, start: 0.11 });
+      } else if (name === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          tone(ctx, { freq, type: 'triangle', duration: 0.48, gain: 0.05, start: i * 0.12 });
+        });
+      } else if (name === 'lose') {
+        [392, 329.63, 261.63].forEach((freq, i) => {
+          tone(ctx, { freq, type: 'triangle', duration: 0.52, gain: 0.05, start: i * 0.16 });
+        });
+      } else if (name === 'draw') {
+        [440, 523.25].forEach((freq, i) => {
+          tone(ctx, { freq, type: 'sine', duration: 0.46, gain: 0.042, start: i * 0.14 });
+        });
+      }
+    } catch (err) {
+      /* 音频被浏览器限制时不影响对弈 */
+    }
+  }
+
+  function syncSoundButton() {
+    els.soundBtn.classList.toggle('is-off', !state.soundOn);
+    els.soundBtn.setAttribute('aria-pressed', String(state.soundOn));
+    els.soundBtn.setAttribute('aria-label', state.soundOn ? '关闭音效' : '开启音效');
+    els.soundBtn.title = state.soundOn ? '音效已开启，点击关闭' : '音效已关闭，点击开启';
+  }
+
+  function setSoundOn(on) {
+    state.soundOn = !!on;
+    try {
+      localStorage.setItem('chuhe-hanjiang-sound', state.soundOn ? 'on' : 'off');
+    } catch (err) {
+      /* 某些本地环境禁用存储，忽略即可 */
+    }
+    syncSoundButton();
+    if (state.soundOn) {
+      getAudio();
+      playSound('select');
+      showToast('音效已开启');
+    } else {
+      showToast('音效已关闭');
+    }
+  }
+
+  function unlockAudio() {
+    if (state.soundOn) getAudio();
+  }
+
+  function scheduleSound(name, waitMs, epoch) {
+    window.setTimeout(() => {
+      if (epoch === state.epoch) playSound(name);
+    }, Math.max(0, waitMs));
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  选子与走子
+   * ------------------------------------------------------------------ */
+
+  function cancelHintSilently() {
+    hintSeq++;
+    state.hintLoading = false;
+    state.hint = null;
+  }
+
+  function cancelHint() {
+    const hadPending = state.hintLoading;
+    cancelHintSilently();
+    if (hadPending) resetSearchWorker();
+  }
+
+  function clearSelectionState() {
+    state.selected = null;
+    state.legalTargets = [];
+  }
+
+  function deselectAll(options = {}) {
+    const hadHint = !!(state.hint || state.hintLoading);
+    clearSelectionState();
+    cancelHint();
+    applyPieceStates();
+    applyHitTargets();
+    renderMarkers();
+    updateUI();
+    if (hadHint && options.toast !== false) {
+      // 取消支招属于轻操作，不弹提示，避免打断。
+    }
+  }
+
+  function selectPiece(idx) {
+    if (state.status !== 'playing' || state.turn !== state.playerColor) return;
+    if (idx === state.selected) {
+      deselectAll();
+      return;
+    }
+    const piece = state.board[idx];
+    if (!piece || engine.colorOf(piece) !== state.playerColor) {
+      deselectAll();
+      return;
+    }
+    if (state.hintLoading) {
+      cancelHint();
+    } else if (state.hint) {
+      hintSeq++;
+      state.hint = null;
+    }
+    state.selected = idx;
+    state.legalTargets = state.currentMoves.filter((move) => move.from === idx);
+    if (!state.legalTargets.length) {
+      clearSelectionState();
+      applyPieceStates();
+      applyHitTargets();
+      renderMarkers();
+      updateUI();
+      showToast('这枚棋子暂时无路可走');
+      return;
+    }
+    applyPieceStates();
+    applyHitTargets();
+    renderMarkers();
+    updateUI();
+    playSound('select');
+  }
+
+  function onSquareClick(idx) {
+    if (state.status !== 'playing' || state.turn !== state.playerColor) return;
+    const piece = state.board[idx];
+    if (state.selected !== null) {
+      const move = state.legalTargets.find((candidate) => candidate.to === idx);
+      if (move) {
+        launchMoveAnimation(move, { epoch: state.epoch, wasSelected: true });
+        return;
+      }
+      if (piece && engine.colorOf(piece) === state.playerColor && idx !== state.selected) {
+        selectPiece(idx);
+        return;
+      }
+      deselectAll();
+      return;
+    }
+    if (piece && engine.colorOf(piece) === state.playerColor) {
+      selectPiece(idx);
+    } else if (piece && engine.colorOf(piece) !== state.playerColor) {
+      if (!missingMoveWarned) {
+        missingMoveWarned = true;
+        showToast('先点选一枚己方棋子');
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  着法动画、吃子特效与提交
+   * ------------------------------------------------------------------ */
+
+  function createCaptureFx(index, impactMs) {
+    const view = viewOf(index);
+    const reduced = prefersReduced();
+    const container = document.createElement('span');
+    container.className = 'burst';
+    container.style.left = `${((view.col + 0.6) / 9.2) * 100}%`;
+    container.style.top = `${((view.row + 0.6) / 10.2) * 100}%`;
+    const colors = ['#ffe8ae', '#ffc26a', '#ff9755', '#f5dfb5', '#fff5dc', '#e9b065'];
+    const count = reduced ? 5 : (window.innerWidth < 620 ? 9 : 14);
+    const cellPx = els.boardSurface.clientWidth / 9.2 || 56;
+    const sparks = [];
+    for (let i = 0; i < count; i++) {
+      const spark = document.createElement('span');
+      spark.className = 'spark';
+      spark.style.width = (3 + Math.random() * 4).toFixed(1) + 'px';
+      spark.style.height = spark.style.width;
+      spark.style.setProperty('--spark-color', colors[i % colors.length]);
+      container.appendChild(spark);
+      sparks.push(spark);
+    }
+    const ring = document.createElement('span');
+    ring.className = 'fx-ring';
+    container.appendChild(ring);
+    els.fxLayer.appendChild(container);
+
+    const burstDuration = reduced ? 120 : 640;
+    const baseDelay = impactMs;
+    const effects = [];
+    for (let i = 0; i < sparks.length; i++) {
+      const spark = sparks[i];
+      const angle = (Math.PI * 2 * i) / sparks.length + (Math.random() - 0.5) * 0.7;
+      const dist = cellPx * (0.38 + Math.random() * 0.6);
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist * 0.78 - cellPx * 0.16;
+      const dz = cellPx * (0.32 + Math.random() * 0.35);
+      const duration = reduced ? 140 : burstDuration - 110 + Math.random() * 200;
+      const delay = baseDelay + Math.random() * 55;
+      const animation = spark.animate([
+        { transform: 'translate(-50%, -50%) translate3d(0px, 0px, 5px) scale(0.35)', opacity: 0 },
+        { transform: `translate(-50%, -50%) translate3d(${dx * 0.34}px, ${dy * 0.34}px, ${dz}px) scale(1)`, opacity: 1, offset: 0.24 },
+        { transform: `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, ${-cellPx * 0.08}px) scale(0.25)`, opacity: 0 }
+      ], { duration, delay, easing: 'cubic-bezier(0.16, 0.65, 0.28, 1)', fill: 'both' });
+      effects.push(animation.finished);
+    }
+    const ringAnimation = ring.animate([
+      { transform: 'translate(-50%, -50%) translateZ(3px) scale(0.32)', opacity: 0 },
+      { transform: 'translate(-50%, -50%) translateZ(3px) scale(0.76)', opacity: 0.95, offset: 0.35 },
+      { transform: 'translate(-50%, -50%) translateZ(3px) scale(2.3)', opacity: 0 }
+    ], { duration: reduced ? 150 : 430, delay: baseDelay, easing: 'cubic-bezier(0.2, 0.65, 0.25, 1)', fill: 'both' });
+
+    effects.push(ringAnimation.finished);
+    Promise.allSettled(effects).then(() => container.remove());
+    // 安全兜底：动画被外部暂停或取消时，避免特效节点一直留在棋盘上。
+    window.setTimeout(() => container.remove(), baseDelay + burstDuration + 1600);
+  }
+
+  function animatePieceMove(move, options) {
+    const reduced = prefersReduced();
+    const fromRow = Math.floor(move.from / 9);
+    const fromCol = move.from % 9;
+    const toRow = Math.floor(move.to / 9);
+    const toCol = move.to % 9;
+    const fromView = viewOf(move.from);
+    const toView = viewOf(move.to);
+    const cellPx = els.boardSurface.clientWidth / 9.2 || 56;
+    const dx = (toView.col - fromView.col) * cellPx;
+    const dy = (toView.row - fromView.row) * cellPx;
+    const moverEl = state.pieceEls.get(move.from);
+    const targetEl = move.captured ? state.pieceEls.get(move.to) : null;
+    const type = engine.typeOf(state.board[move.from]);
+    const capture = !!move.captured;
+    if (!moverEl) {
+      // 找不到棋子元素时直接完成，不让动画阻断对局。
+      return Promise.resolve();
+    }
+
+    let duration = type === 4 ? 560 : (type === 5 || type === 6 ? 500 : 440);
+    if (capture) duration += 40;
+    if (reduced) duration = 70;
+    const impact = capture ? duration * 0.72 : 0;
+    const captureDuration = reduced ? 80 : 430;
+    const peak = cellPx * (type === 4 ? 0.94 : (type === 5 || type === 6 ? 0.68 : 0.57)) + (capture ? cellPx * 0.07 : 0);
+    const startZ = options.wasSelected ? cellPx * 0.28 : 0;
+    const epoch = options.epoch;
+    const animations = [];
+    const moverBody = moverEl.querySelector('.piece-body');
+    const moverShadow = moverEl.querySelector('.piece-shadow');
+
+    moverEl.classList.add('is-moving');
+    const outerAnimation = moverEl.animate([
+      { transform: 'translate(-50%, -50%) translate3d(0px, 0px, 0px)' },
+      { transform: `translate(-50%, -50%) translate3d(${dx}px, ${dy}px, 0px)` }
+    ], { duration, easing: 'cubic-bezier(0.24, 0.02, 0.2, 1)', fill: 'both' });
+    animations.push(outerAnimation.finished);
+
+    if (moverBody) {
+      const bodyAnimation = moverBody.animate([
+        { transform: `translateZ(${startZ}px) scale(1)`, easing: 'cubic-bezier(0.16, 0.72, 0.34, 1)' },
+        { transform: `translateZ(${peak}px) scale(${capture ? 1.035 : 1.02})`, offset: 0.46, easing: 'cubic-bezier(0.38, 0, 0.58, 0.92)' },
+        { transform: `translateZ(${peak * 0.32}px) scale(1.01)`, offset: 0.82, easing: 'cubic-bezier(0.3, 0.05, 0.3, 1)' },
+        { transform: 'translateZ(0px) scale(1)' }
+      ], { duration, fill: 'both' });
+      animations.push(bodyAnimation.finished);
+    }
+
+    if (moverShadow) {
+      const shadowAnimation = moverShadow.animate([
+        { transform: 'translateZ(0.6px) scale(1.06)', opacity: 0.95, offset: 0, easing: 'cubic-bezier(0.2, 0.65, 0.35, 1)' },
+        { transform: 'translateZ(0.6px) scale(0.82)', opacity: 0.58, offset: 0.46, easing: 'cubic-bezier(0.3, 0, 0.4, 1)' },
+        { transform: 'translateZ(0.6px) scale(1.09)', opacity: 1, offset: 0.88, easing: 'ease-out' },
+        { transform: 'translateZ(0.6px) scale(1.06)', opacity: 0.95 }
+      ], { duration, fill: 'both' });
+      animations.push(shadowAnimation.finished);
+    }
+
+    if (targetEl) {
+      const targetBody = targetEl.querySelector('.piece-body');
+      const targetShadow = targetEl.querySelector('.piece-shadow');
+      const dir = dx === 0 ? (toView.col >= 4 ? 1 : -1) : (dx > 0 ? 1 : -1);
+      const travel = Math.hypot(dx, dy) || 1;
+      const unitX = dx / travel;
+      const unitY = dy / travel;
+      const knockDistance = cellPx * 0.6;
+      let knockX = unitX * knockDistance;
+      let knockY = unitY * knockDistance;
+      if (Math.abs(unitX) < 0.3) {
+        knockX = (toView.col >= 4 ? 1 : -1) * cellPx * 0.42 + unitX * knockDistance * 0.35;
+      }
+      if (Math.abs(unitY) < 0.3) knockY = -cellPx * 0.1;
+      const flyDelay = reduced ? 20 : impact;
+      targetEl.classList.add('is-being-captured');
+      const flyOuter = targetEl.animate([
+        { transform: 'translate(-50%, -50%) translate3d(0px, 0px, 0px)' },
+        { transform: `translate(-50%, -50%) translate3d(${knockX * 0.18}px, ${knockY * 0.18}px, 0px)`, offset: 0.25 },
+        { transform: `translate(-50%, -50%) translate3d(${knockX}px, ${knockY}px, 0px)` }
+      ], { duration: captureDuration, delay: flyDelay, easing: 'cubic-bezier(0.18, 0.62, 0.32, 1)', fill: 'both' });
+      animations.push(flyOuter.finished);
+      if (targetBody) {
+        const spinZ = (dir > 0 ? 1 : -1) * 150;
+        const flyBody = targetBody.animate([
+          { transform: 'translateZ(0px) rotateX(0deg) rotateZ(0deg) scale(1)', opacity: 1, easing: 'cubic-bezier(0.2, 0.55, 0.3, 1)' },
+          { transform: `translateZ(${cellPx * 0.5}px) rotateX(46deg) rotateZ(${spinZ * 0.32}deg) scale(1.07)`, opacity: 1, offset: 0.3, easing: 'cubic-bezier(0.25, 0.45, 0.35, 1)' },
+          { transform: `translateZ(${cellPx * 0.92}px) rotateX(220deg) rotateZ(${spinZ}deg) scale(0.52)`, opacity: 0 }
+        ], { duration: captureDuration, delay: flyDelay, fill: 'both' });
+        animations.push(flyBody.finished);
+      }
+      if (targetShadow) {
+        const shadowFade = targetShadow.animate([
+          { opacity: 1, transform: 'translateZ(0.6px) scale(1.06)' },
+          { opacity: 0, transform: 'translateZ(0.6px) scale(0.7)' }
+        ], { duration: Math.min(captureDuration, reduced ? 80 : 300), delay: flyDelay, easing: 'ease-out', fill: 'both' });
+        animations.push(shadowFade.finished);
+      }
+      playSoundAt('capture', flyDelay, epoch);
+      createCaptureFx(move.to, flyDelay);
+      window.setTimeout(() => {
+        if (epoch !== state.epoch) return;
+        els.boardScene.classList.remove('is-impact');
+        // 重新触发同一动画
+        void els.boardScene.offsetWidth;
+        els.boardScene.classList.add('is-impact');
+        window.setTimeout(() => els.boardScene.classList.remove('is-impact'), 360);
+      }, Math.max(0, flyDelay - 10));
+    } else {
+      playSoundAt('move', duration * 0.86, epoch);
+    }
+
+    return Promise.allSettled(animations).then(() => undefined);
+  }
+
+  function playSoundAt(name, waitMs, epoch) {
+    scheduleSound(name, waitMs, epoch);
+  }
+
+  function launchMoveAnimation(move, options) {
+    if (options.epoch !== state.epoch) return;
+    if (state.status !== 'playing' && state.status !== 'thinking') return;
+    const hadPendingHint = state.hintLoading;
+    hintSeq++;
+    state.hintLoading = false;
+    state.hint = null;
+    state.selected = null;
+    state.legalTargets = [];
+    if (hadPendingHint) resetSearchWorker();
+    state.status = 'animating';
+    applyHitTargets();
+    renderMarkers();
+    updateUI();
+    animatePieceMove(move, options).then(() => {
+      if (options.epoch !== state.epoch) return;
+      commitMove(move, options.meta || null);
+    });
+  }
+
+  function commitMove(move, meta) {
+    const actor = state.turn;
+    const piece = state.board[move.from];
+    const captured = state.board[move.to] || 0;
+    const notation = engine.formatMove(state.board, move, actor);
+    const nextBoard = state.board.slice();
+    engine.applyMove(nextBoard, move);
+    state.board = nextBoard;
+    state.turn = 3 - actor;
+
+    const moveEntry = {
+      from: move.from,
+      to: move.to,
+      side: actor,
+      piece,
+      captured,
+      notation,
+      meta: meta || null
+    };
+    state.history.push(moveEntry);
+    state.noCapturePlies = captured ? 0 : state.noCapturePlies + 1;
+    const nextKey = positionKey(state.board, state.turn);
+    const repetition = (state.positionCounts.get(nextKey) || 0) + 1;
+    state.positionCounts.set(nextKey, repetition);
+
+    state.currentMoves = engine.legalMoves(state.board, state.turn);
+    state.inCheck = engine.isInCheck(state.board, state.turn);
+    state.checkedKing = state.inCheck ? findKingIndex(state.board, state.turn) : -1;
+    state.selected = null;
+    state.legalTargets = [];
+    state.hint = null;
+    state.hintLoading = false;
+    state.result = null;
+    state.resultNoticePending = false;
+
+    if (meta) state.lastEngine = Object.assign({}, meta, { notation, side: actor });
+
+    let result = null;
+    if (!state.currentMoves.length) {
+      result = { winner: actor, reason: state.inCheck ? 'checkmate' : 'stalemate' };
+    } else if (repetition >= 3) {
+      result = { winner: null, reason: 'repetition' };
+    } else if (state.noCapturePlies >= 120) {
+      result = { winner: null, reason: 'no-capture' };
+    }
+
+    if (result) {
+      state.result = result;
+      state.resultNoticePending = true;
+      state.status = 'over';
+    } else {
+      state.status = state.turn === state.playerColor ? 'playing' : 'thinking';
+    }
+
+    renderAll();
+    if (result) {
+      const epoch = state.epoch;
+      if (state.inCheck) {
+        window.setTimeout(() => {
+          if (epoch === state.epoch) playSound('check');
+        }, prefersReduced() ? 80 : 260);
+      }
+      scheduleResultModal(epoch);
+      return;
+    }
+    if (state.turn !== state.playerColor) {
+      startAI();
+    } else if (state.inCheck) {
+      playSound('check');
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  电脑棋手
+   * ------------------------------------------------------------------ */
+
+  function failPendingSearches(cancelled, message) {
+    for (const item of pendingSearches.values()) {
+      const err = new Error(message || '搜索已取消');
+      err.cancelled = !!cancelled;
+      item.reject(err);
+    }
+    pendingSearches.clear();
+  }
+
+  function detachWorker(cancelled) {
+    if (searchWorker) {
+      searchWorker.onmessage = null;
+      searchWorker.onerror = null;
+      try { searchWorker.terminate(); } catch (err) { /* ignore */ }
+      searchWorker = null;
+    }
+    if (searchWorkerUrl) {
+      try { URL.revokeObjectURL(searchWorkerUrl); } catch (err) { /* ignore */ }
+      searchWorkerUrl = '';
+    }
+    failPendingSearches(cancelled, cancelled ? '搜索已取消' : '引擎线程异常');
+  }
+
+  function resetSearchWorker() {
+    detachWorker(true);
+  }
+
+  function initSearchWorker() {
+    if (searchWorker) return searchWorker;
+    if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') {
+      throw new Error('浏览器不支持后台计算线程');
+    }
+    if (!searchWorkerUrl) {
+      const source = [
+        "'use strict';",
+        'const engine = (' + createXiangqiEngine.toString() + ')();',
+        "self.onmessage = function (event) {",
+        '  const data = event.data || {};',
+        "  if (data.type !== 'search') return;",
+        '  try {',
+        '    const result = engine.findBestMove(data.board, data.color, data.level, data.timeLimit || 0);',
+        "    self.postMessage({ type: 'result', id: data.id, result: result });",
+        '  } catch (err) {',
+        "    self.postMessage({ type: 'error', id: data.id, message: String((err && err.message) || err) });",
+        '  }',
+        '};'
+      ].join('\n');
+      searchWorkerUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+    }
+    searchWorker = new Worker(searchWorkerUrl);
+    searchWorker.onmessage = (event) => {
+      const data = event.data || {};
+      const item = pendingSearches.get(data.id);
+      if (!item) return;
+      pendingSearches.delete(data.id);
+      if (data.type === 'result' && data.result) item.resolve(data.result);
+      else item.reject(new Error(data.message || '引擎没有返回有效着法'));
+    };
+    searchWorker.onerror = () => {
+      detachWorker(false);
+    };
+    return searchWorker;
+  }
+
+  function localSearch(board, color, level, timeLimit) {
+    return new Promise((resolve, reject) => {
+      window.setTimeout(() => {
+        try {
+          resolve(engine.findBestMove(board.slice(), color, level, timeLimit || 0));
+        } catch (err) {
+          reject(err);
+        }
+      }, 24);
+    });
+  }
+
+  function searchPosition(board, color, level, timeLimit) {
+    return new Promise((resolve, reject) => {
+      let worker;
+      try {
+        worker = initSearchWorker();
+      } catch (err) {
+        localSearch(board, color, level, timeLimit).then(resolve, reject);
+        return;
+      }
+      const id = ++aiRequestSeq;
+      pendingSearches.set(id, { resolve, reject });
+      try {
+        worker.postMessage({
+          type: 'search',
+          id,
+          board: Array.from(board),
+          color,
+          level,
+          timeLimit: timeLimit || 0
+        });
+      } catch (err) {
+        pendingSearches.delete(id);
+        localSearch(board, color, level, timeLimit).then(resolve, reject);
+      }
+    });
+  }
+
+  function isCurrentAI(context) {
+    return context.seq === aiSeq
+      && context.epoch === state.epoch
+      && state.status === 'thinking'
+      && state.turn === context.color;
+  }
+
+  function startAI() {
+    if (state.status === 'over' || state.result) return;
+    if (state.turn === state.playerColor) return;
+    const context = {
+      seq: ++aiSeq,
+      epoch: state.epoch,
+      color: state.turn,
+      level: state.level
+    };
+    const started = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    state.status = 'thinking';
+    updateUI();
+    (async () => {
+      let result = null;
+      try {
+        result = await searchPosition(state.board.slice(), context.color, context.level, 0);
+      } catch (err) {
+        if (!isCurrentAI(context) || (err && err.cancelled)) return;
+        await delay(26);
+        if (!isCurrentAI(context)) return;
+        try {
+          result = await localSearch(state.board.slice(), context.color, context.level, 0);
+        } catch (innerErr) {
+          result = null;
+        }
+      }
+      if (!isCurrentAI(context)) return;
+      const minWait = context.level === 4 ? 620 : context.level === 3 ? 540 : 440;
+      const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      if (now - started < minWait) await delay(minWait - (now - started));
+      if (!isCurrentAI(context)) return;
+      const legal = engine.legalMoves(state.board, context.color);
+      if (!legal.length) return;
+      let chosen = result && result.move ? legal.find((move) => move.from === result.move.from && move.to === result.move.to) : null;
+      if (!chosen) {
+        chosen = legal.find((move) => move.from === result?.move?.from) || legal[0];
+        result = { depth: 0, nodes: 0, timeMs: 0 };
+      }
+      const meta = {
+        level: context.level,
+        depth: result.depth || 0,
+        nodes: result.nodes || 0,
+        timeMs: result.timeMs || 0
+      };
+      const legalCopy = { from: chosen.from, to: chosen.to, captured: chosen.captured };
+      launchMoveAnimation(legalCopy, { epoch: context.epoch, meta, wasSelected: false });
+    })();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  支招、悔棋、重开与换边
+   * ------------------------------------------------------------------ */
+
+  async function requestHint() {
+    if (state.status !== 'playing' || state.turn !== state.playerColor || state.hintLoading) return;
+    if (state.hint) {
+      // 再点一次收起提示
+      cancelHintSilently();
+      renderMarkers();
+      updateUI();
+      return;
+    }
+    const epoch = state.epoch;
+    const token = ++hintSeq;
+    state.selected = null;
+    state.legalTargets = [];
+    state.hintLoading = true;
+    applyPieceStates();
+    applyHitTargets();
+    renderMarkers();
+    updateUI();
+    let result = null;
+    try {
+      result = await searchPosition(state.board.slice(), state.playerColor, 3, 900);
+    } catch (err) {
+      if (token !== hintSeq || epoch !== state.epoch) return;
+      if (!(err && err.cancelled)) {
+        await delay(24);
+        if (token !== hintSeq || epoch !== state.epoch) return;
+        try {
+          result = await localSearch(state.board.slice(), state.playerColor, 3, 760);
+        } catch (innerErr) {
+          result = null;
+        }
+      }
+    }
+    if (token !== hintSeq || epoch !== state.epoch) return;
+    if (state.status !== 'playing' || state.turn !== state.playerColor) {
+      state.hintLoading = false;
+      updateUI();
+      return;
+    }
+    state.hintLoading = false;
+    const legal = state.currentMoves.length ? state.currentMoves : engine.legalMoves(state.board, state.playerColor);
+    const chosen = result && result.move
+      ? legal.find((move) => move.from === result.move.from && move.to === result.move.to)
+      : null;
+    if (!chosen) {
+      updateUI();
+      showToast('这个局面没有找到合适的参考着法，请再试一次');
+      return;
+    }
+    state.hint = {
+      from: chosen.from,
+      to: chosen.to,
+      notation: engine.formatMove(state.board, chosen, state.playerColor)
+    };
+    applyPieceStates();
+    applyHitTargets();
+    renderMarkers();
+    updateUI();
+    showToast('支招：' + state.hint.notation + '（再点一次「支招」可收起）', 3200);
+    playSound('hint');
+  }
+
+  function rebuildFromHistory() {
+    const board = engine.initialBoard();
+    let turn = RED;
+    let quietPlies = 0;
+    const counts = new Map();
+    counts.set(positionKey(board, RED), 1);
+    for (const entry of state.history) {
+      engine.applyMove(board, { from: entry.from, to: entry.to, captured: entry.captured });
+      quietPlies = entry.captured ? 0 : quietPlies + 1;
+      turn = 3 - entry.side;
+      const key = positionKey(board, turn);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    state.board = board;
+    state.turn = turn;
+    state.positionCounts = counts;
+    state.noCapturePlies = quietPlies;
+    state.currentMoves = engine.legalMoves(board, turn);
+    state.inCheck = engine.isInCheck(board, turn);
+    state.checkedKing = state.inCheck ? findKingIndex(board, turn) : -1;
+    state.lastEngine = null;
+    for (let i = state.history.length - 1; i >= 0; i--) {
+      const entry = state.history[i];
+      if (entry.meta) {
+        state.lastEngine = Object.assign({}, entry.meta, { notation: entry.notation, side: entry.side });
+        break;
+      }
+    }
+  }
+
+  function undoMove() {
+    if (!canUndo()) return;
+    state.epoch++;
+    aiSeq++;
+    resetSearchWorker();
+    cancelHintSilently();
+    if (els.resultModal.open) els.resultModal.close('auto');
+    state.history.pop();
+    if (state.history.length && state.history[state.history.length - 1].side === state.playerColor) {
+      state.history.pop();
+    }
+    rebuildFromHistory();
+    state.status = state.turn === state.playerColor ? 'playing' : 'thinking';
+    state.result = null;
+    state.resultNoticePending = false;
+    state.selected = null;
+    state.legalTargets = [];
+    state.hint = null;
+    state.hintLoading = false;
+    els.fxLayer.innerHTML = '';
+    renderAll();
+    if (state.turn !== state.playerColor) startAI();
+    showToast('已退回你的上一回合');
+  }
+
+  function newGame() {
+    state.epoch++;
+    aiSeq++;
+    hintSeq++;
+    detachWorker(true);
+    closeAllDialogs();
+    state.board = engine.initialBoard();
+    state.turn = RED;
+    state.history = [];
+    state.selected = null;
+    state.legalTargets = [];
+    state.hint = null;
+    state.hintLoading = false;
+    state.lastEngine = null;
+    state.result = null;
+    state.resultNoticePending = false;
+    state.noCapturePlies = 0;
+    state.inCheck = false;
+    state.checkedKing = -1;
+    state.positionCounts = new Map([[positionKey(state.board, RED), 1]]);
+    state.currentMoves = engine.legalMoves(state.board, RED);
+    state.status = state.playerColor === RED ? 'playing' : 'thinking';
+    els.fxLayer.innerHTML = '';
+    els.boardScene.classList.remove('is-impact');
+    renderAll();
+    if (state.playerColor !== RED) startAI();
+  }
+
+  async function requestRestart() {
+    if (state.history.length === 0 || state.status === 'over') {
+      const changedSide = state.playerColor === BLACK;
+      newGame();
+      showToast(changedSide ? '新局已开 · 电脑执红先行' : '新局已开 · 你执红先行', 2200);
+      return;
+    }
+    const ok = await askConfirm({
+      eyebrow: 'NEW GAME',
+      title: '重新开局？',
+      text: '当前棋局将被清空，执子与棋力保持不变。',
+      confirmLabel: '重新开局'
+    });
+    if (!ok) return;
+    newGame();
+    showToast('新局已开 · 落子无悔，再来一局', 2200);
+  }
+
+  async function chooseSide(side) {
+    const color = side === 'red' ? RED : BLACK;
+    if (color === state.playerColor) return;
+    if (state.history.length > 0 && state.status !== 'over') {
+      const ok = await askConfirm({
+        eyebrow: 'SWITCH SIDES',
+        title: `换为执${color === RED ? '红' : '黑'}？`,
+        text: '换边将重新开始一局，当前棋局不会保留。',
+        confirmLabel: '换边重开'
+      });
+      if (!ok) return;
+    }
+    state.playerColor = color;
+    newGame();
+    showToast(color === RED ? '你执红先行 · 电脑执黑应战' : '你执黑后行 · 电脑执红先行', 2600);
+  }
+
+  function setLevel(level) {
+    const next = Math.max(1, Math.min(4, Number(level) || 2));
+    if (next === state.level) return;
+    const wasBusy = state.status === 'thinking' || state.hintLoading;
+    state.level = next;
+    cancelHintSilently();
+    if (wasBusy) resetSearchWorker();
+    renderMarkers();
+    applyHitTargets();
+    updateUI();
+    showToast(`棋力已换为「${LEVELS[next].name}」 · ${next === 4 ? '全力推演' : '下一手生效'}`, 2200);
+    if (state.status === 'thinking') startAI();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  调试接口（仅在 ?debug 时挂载，用于自动化验证）
+   * ------------------------------------------------------------------ */
+
+  function loadDebugPosition(fen, turn, playerColor, level) {
+    const side = turn === BLACK ? BLACK : RED;
+    const mine = playerColor === BLACK ? BLACK : RED;
+    state.epoch++;
+    aiSeq++;
+    hintSeq++;
+    detachWorker(true);
+    closeAllDialogs();
+    state.board = engine.fromFen(fen);
+    state.turn = side;
+    state.playerColor = mine;
+    state.level = level || state.level;
+    state.history = [];
+    state.selected = null;
+    state.legalTargets = [];
+    state.hint = null;
+    state.hintLoading = false;
+    state.lastEngine = null;
+    state.result = null;
+    state.resultNoticePending = false;
+    state.noCapturePlies = 0;
+    state.positionCounts = new Map([[positionKey(state.board, side), 1]]);
+    state.currentMoves = engine.legalMoves(state.board, side);
+    state.inCheck = engine.isInCheck(state.board, side);
+    state.checkedKing = state.inCheck ? findKingIndex(state.board, side) : -1;
+    state.status = side === mine ? 'playing' : 'thinking';
+    els.fxLayer.innerHTML = '';
+    renderAll();
+    if (state.turn !== state.playerColor) startAI();
+  }
+
+  function snapshot() {
+    return {
+      board: Array.from(state.board),
+      turn: state.turn,
+      playerColor: state.playerColor,
+      level: state.level,
+      status: state.status,
+      selected: state.selected,
+      legalTargets: state.legalTargets.map((move) => ({ from: move.from, to: move.to, captured: move.captured })),
+      history: state.history.map((entry) => ({
+        from: entry.from, to: entry.to, side: entry.side, notation: entry.notation, captured: entry.captured
+      })),
+      hint: state.hint ? { from: state.hint.from, to: state.hint.to, notation: state.hint.notation } : null,
+      result: state.result,
+      inCheck: state.inCheck,
+      hintLoading: state.hintLoading,
+      lastEngine: state.lastEngine
+    };
+  }
+
+  function installDebugHooks() {
+    let params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch (err) {
+      return;
+    }
+    if (!params.has('debug')) return;
+    window.__chuheDebug = {
+      snapshot,
+      loadFen: loadDebugPosition,
+      findKingIndex,
+      engine
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  事件绑定与启动
+   * ------------------------------------------------------------------ */
+
+  function bindEvents() {
+    els.soundBtn.addEventListener('click', () => setSoundOn(!state.soundOn));
+    els.helpBtn.addEventListener('click', () => openDialog(els.helpModal));
+    els.levelGrid.addEventListener('click', (event) => {
+      const button = event.target.closest('.level-card');
+      if (button) setLevel(Number(button.dataset.level));
+    });
+    els.sideRed.addEventListener('click', () => { void chooseSide('red'); });
+    els.sideBlack.addEventListener('click', () => { void chooseSide('black'); });
+    els.undoBtn.addEventListener('click', undoMove);
+    els.hintBtn.addEventListener('click', () => { void requestHint(); });
+    els.restartBtn.addEventListener('click', () => { void requestRestart(); });
+    els.resultAgainBtn.addEventListener('click', () => {
+      els.resultModal.close('again');
+      state.resultNoticePending = false;
+      newGame();
+      showToast(state.playerColor === RED ? '新局已开 · 你执红先行' : '新局已开 · 电脑执红先行', 2400);
+    });
+    els.boardSurface.addEventListener('contextmenu', (event) => event.preventDefault());
+
+    for (const dialog of document.querySelectorAll('dialog')) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close('cancel');
+      });
+      dialog.addEventListener('close', () => {
+        syncModalState();
+        window.setTimeout(maybeAutoShowResult, 180);
+      });
+      dialog.addEventListener('cancel', () => {
+        // Esc 关闭时让原生 close 事件处理后续状态。
+      });
+    }
+    for (const button of document.querySelectorAll('[data-dialog-close]')) {
+      button.addEventListener('click', () => {
+        const dialog = button.closest('dialog');
+        if (dialog && dialog.open) dialog.close(button.dataset.dialogClose || 'close');
+      });
+    }
+    els.resultModal.addEventListener('close', () => {
+      if (state.status === 'over') state.resultNoticePending = false;
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (document.querySelector('dialog[open]')) return;
+      if (state.status !== 'playing') return;
+      if (state.selected !== null || state.hint || state.hintLoading) {
+        event.preventDefault();
+        deselectAll();
+      }
+    });
+    document.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+    document.addEventListener('keydown', unlockAudio, { once: true });
+  }
+
+  function boot() {
+    try {
+      const saved = localStorage.getItem('chuhe-hanjiang-sound');
+      if (saved === 'off') state.soundOn = false;
+    } catch (err) {
+      /* 忽略本地存储限制 */
+    }
+    buildMarkerArt();
+    syncSoundButton();
+    bindEvents();
+    newGame();
+    installDebugHooks();
+  }
+
+  boot();
+})();
+  </script>
+</body>
+</html>
