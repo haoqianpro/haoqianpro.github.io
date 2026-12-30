@@ -1,9 +1,10 @@
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
 
 // 直接从成品页面里取出内联的围棋引擎，确保发布文件与测试对象一致。
-const html = fs.readFileSync('弈境.html', 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'pages', '弈境.html'), 'utf8');
 const match = html.match(/<script id="go-engine">([\s\S]*?)<\/script>/);
 assert.ok(match, 'go engine script block should exist');
 const context = { console };

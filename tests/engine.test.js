@@ -1,8 +1,9 @@
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
 
-const html = fs.readFileSync('楚河汉界.html', 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'pages', '楚河汉界.html'), 'utf8');
 const match = html.match(/<script id="xiangqi-engine">([\s\S]*?)<\/script>/);
 assert.ok(match, 'engine script block should exist');
 const context = { console, performance, Date, Math, parseInt, String, Number, Error, Array, Object, Map, Int32Array };
